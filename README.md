@@ -30,4 +30,5 @@ Lalu buka http://localhost:8000.
 
 ## Kredit
 
-Ikon hero dari [Ceplin03/database-mlbb](https://github.com/Ceplin03/database-mlbb.Mobile-Legends-Bang-Bang).
+- Ikon hero dari [Ceplin03/database-mlbb](https://github.com/Ceplin03/database-mlbb.Mobile-Legends-Bang-Bang).
+- Ikon Dori dari [Mobile Legends Wiki (Fandom)](https://mobile-legends.fandom.com/wiki/Dori).
