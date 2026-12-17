@@ -36,6 +36,14 @@ button{cursor:pointer;font-weight:600}:focus-visible{outline:2px solid var(--gol
 .f{display:flex;gap:8px;flex-wrap:wrap}.f>*{flex:1 1 130px}
 .hb{display:flex;align-items:center;gap:10px;padding:4px 10px 4px 4px;cursor:pointer;flex:1 1 100%;text-align:start;font-weight:400}
 .hb img,.hb .ph{width:40px;height:40px;border-radius:3px;background:var(--bg)}
+#heroBtn{border:2px dashed var(--gold);background:rgba(217,164,65,.08);padding:8px;gap:14px;border-radius:4px}
+#heroBtn:hover{background:rgba(217,164,65,.16)}
+#heroBtn img,#heroBtn .ph{width:56px;height:56px;flex:none}
+#heroBtn .ph{display:grid;place-items:center;color:var(--gold);font-size:28px;font-weight:700;background:rgba(0,0,0,.35)}
+#heroBtn .ht{flex:1;min-width:0}
+#heroBtn .ht b{font-family:"Saira Condensed";font-weight:800;font-size:22px;text-transform:uppercase;color:var(--gold);letter-spacing:.03em}
+#heroBtn .tag{flex:none;background:var(--gold);color:#1a1205;font-family:"Saira Condensed";font-weight:800;text-transform:uppercase;padding:10px 16px;border-radius:3px}
+#heroBtn.on{border-style:solid}
 </style>
 <section class="hero" id="top">
  <div class="rankp" id="rankp"></div>
@@ -249,7 +257,7 @@ function render(){
  $("hist").innerHTML=m.slice(-60).reverse().map(x=>{const d=new Date(x.t),c=x.r==="W"?"vic":"def";return`<div class="m"><i style="background:var(--${c})"></i>${x.h?`<img alt="" src="${img(x.h)}">`:'<span></span>'}<div><span class="r" style="color:var(--${c})">${x.r==="W"?"Victory":"Defeat"}</span>${x.mvp?' <b style="color:var(--gold)">MVP</b>':""} <span class="d">${esc(x.h||"")}${x.p?" · "+esc(x.p):""}${x.k?" · "+esc(x.k):""} · ${d.toLocaleDateString("id-ID",{day:"numeric",month:"short"})} ${d.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})}</span>${x.c?`<div class="d">${esc(x.c)}</div>`:""}</div><span><button data-ed="${x.t}" aria-label="Edit match">✎</button><button data-del="${x.t}" aria-label="Hapus match">✕</button></span></div>`}).join("")||'<div class="mut">Belum ada match.</div>';
 }
 
-function setSel(h){sel=h;$("heroBtn").innerHTML=h?`<img alt="" src="${img(h)}"><span><b>${esc(h)}</b><br><span class="mut">ganti hero</span></span>`:'<span class="ph"></span><span class="mut">Hero yang kamu pakai…</span>'}
+function setSel(h){sel=h;$("heroBtn").classList.toggle("on",!!h);$("heroBtn").innerHTML=h?`<img alt="" src="${img(h)}"><span class="ht"><b>${esc(h)}</b><br><span class="mut">Hero match ini</span></span><span class="tag">Ganti</span>`:'<span class="ph">+</span><span class="ht"><b>Pilih hero</b><br><span class="mut">Hero yang kamu pakai di match ini</span></span><span class="tag">Pilih</span>'}
 function rec(r){
  S.matches.push({t:Date.now(),r,h:sel,p:$("pos").value,k:$("kda").value.trim(),c:$("note").value.trim(),mvp:$("mvp").checked,prev:S.rk});
  S.rk=r==="W"?win(S.rk):lose(S.rk);
