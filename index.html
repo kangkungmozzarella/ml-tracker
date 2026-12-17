@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="id"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solo Rank Tracker ML</title>
+<meta name="description" content="Pencatat solo ranked Mobile Legends bergaya layar draft: rank lengkap dengan divisi dan bintang, Mythic grading 10 match, tombol Victory/Defeat, slot ban dan pick dengan potret hero, statistik per hero dan riwayat match. Gelap dengan aksen emas, biru victory dan merah defeat.">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:ital,wght@0,600;0,800;1,800&family=Saira:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0e17;--p:#121725;--p2:#1b2233;--ink:#e9ecf3;--mut:#8b93a8;--gold:#d9a441;--vic:#3fa9ff;--def:#ff4d5e;--line:#262e44}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Saira,system-ui,sans-serif;overflow-x:clip}
+.c{font-family:"Saira Condensed",sans-serif;text-transform:uppercase;letter-spacing:.02em;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+button,input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--p2);border:1px solid var(--line);border-radius:4px;padding:9px 12px;min-height:44px}
+button{cursor:pointer;font-weight:600}:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.mut{color:var(--mut);font-size:14px}
+.lbl{font-family:"Saira Condensed";font-weight:800;color:var(--gold);font-size:15px;letter-spacing:.06em;text-transform:uppercase;margin:0 0 10px;display:flex;align-items:center;gap:10px}
+.lbl::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gold),transparent)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:0;border-bottom:1px solid var(--line)}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.rankp{background:radial-gradient(circle at 30% 40%,color-mix(in srgb,var(--tc) 35%,transparent),transparent 65%),#0e1220;padding:28px 24px;display:flex;gap:22px;align-items:center;position:relative}
+.emb{width:132px;flex:none}
+.rn{font-size:clamp(34px,5vw,52px);font-weight:800;line-height:1;color:var(--tc)}
+.pips{display:flex;gap:6px;margin:12px 0 8px;flex-wrap:wrap}
+.pips svg{width:26px;height:26px}
+.edit{position:absolute;top:12px;right:12px;min-height:36px;padding:4px 12px;background:transparent;font-size:14px;color:var(--mut)}
+.gr{height:8px;background:var(--p2);border-radius:4px;overflow:hidden;margin-top:8px;max-width:260px}.gr i{display:block;height:100%;background:var(--tc)}
+.play{padding:22px 24px;display:grid;gap:10px;align-content:center}
+.vd{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vd button{font-family:"Saira Condensed";font-weight:800;font-style:italic;font-size:clamp(28px,4vw,40px);text-transform:uppercase;border:0;padding:14px;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%);transition:transform .1s}
+.vd button:active{transform:scale(.97)}
+#bW{background:linear-gradient(180deg,#5cbcff,#1f78d1);color:#fff}#bL{background:linear-gradient(180deg,#ff6b78,#c62235);color:#fff}
+.f{display:flex;gap:8px;flex-wrap:wrap}.f>*{flex:1 1 130px}
+.hb{display:flex;align-items:center;gap:10px;padding:4px 10px 4px 4px;cursor:pointer;flex:1 1 100%;text-align:start;font-weight:400}
+.hb img,.hb .ph{width:40px;height:40px;border-radius:3px;background:var(--bg)}
+</style>
+<section class="hero" id="top">
+ <div class="rankp" id="rankp"></div>
+ <div class="play">
+  <button class="hb" id="heroBtn"></button>
+  <div class="f">
+   <select id="pos" aria-label="Posisi"><option value="">Posisi</option><option>Gold Lane</option><option>EXP Lane</option><option>Mid</option><option>Jungle</option><option>Roam</option></select>
+   <input id="kda" placeholder="KDA 8/2/10" aria-label="KDA">
+   <label class="mut" style="display:flex;align-items:center;gap:8px;flex:0 0 auto"><input type="checkbox" id="mvp" style="min-height:auto;width:20px;height:20px"> MVP</label>
+  </div>
+  <input id="note" placeholder="Catatan singkat (draft, tim, kenapa kalah…)" aria-label="Catatan">
+  <div class="vd"><button id="bW">Victory</button><button id="bL">Defeat</button></div>
+  <div class="f" style="justify-content:space-between"><span class="mut" id="sync" style="flex:1 1 auto;align-self:center">Memuat…</span><button id="undo" style="flex:0 0 auto;background:transparent;font-size:14px">↶ Batalkan terakhir</button></div>
+ </div>
+</section>
+
+<style>
+main{padding:24px 0 48px;display:grid;gap:28px}
+.line{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:baseline}
+.line b{font-family:"Saira Condensed";font-size:40px;font-weight:800;line-height:1}
+.line span{color:var(--mut);font-size:14px;margin-inline-start:6px}
+.form{display:flex;gap:3px;margin-top:14px}
+.form i{flex:1;max-width:28px;height:28px;display:grid;place-items:center;font:800 13px "Saira Condensed";font-style:normal;color:#fff}
+.tilt{margin-top:12px;padding:10px 14px;border-left:3px solid var(--def);background:#2a1119;display:none}
+</style>
+<main class="wrap">
+<section>
+ <h2 class="lbl">Season ini</h2>
+ <div class="line" id="stats"></div>
+ <div class="form" id="form"></div>
+ <div class="tilt" id="tilt"></div>
+</section>
+
+<style>
+.draft{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+@media(max-width:760px){.draft{grid-template-columns:minmax(0,1fr)}}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px}
+.sl{position:relative;aspect-ratio:3/4;background:var(--p);border:1px solid var(--line);overflow:hidden;display:grid;padding:0}
+.sl img{width:100%;height:100%;object-fit:cover}
+.sl .nm{position:absolute;inset:auto 0 0;background:linear-gradient(transparent,#000d);font:800 13px "Saira Condensed";text-transform:uppercase;padding:14px 4px 4px;text-align:center}
+.sl .no{position:absolute;top:3px;left:5px;font:800 18px "Saira Condensed";text-shadow:0 1px 3px #000}
+.ban .sl img{filter:grayscale(1) brightness(.75)}
+.ban .sl::after{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent 47%,var(--def) 48% 52%,transparent 53%)}
+.ban .sl{border-color:#5a2230}.ban .no{color:var(--def)}
+.pick .sl{border:1px solid var(--gold)}.pick .no{color:var(--gold)}
+.sl.empty{place-items:center;color:var(--mut);font-size:28px;border-style:dashed;cursor:pointer}
+.tools{position:absolute;top:2px;right:2px;display:none;gap:2px;z-index:2}
+.sl:hover .tools,.sl:focus-within .tools{display:flex}
+.tools button{min-height:28px;padding:0 7px;font-size:12px;background:#000c;border:0}
+@media(hover:none){.tools{display:flex}}
+</style>
+<section class="draft">
+ <div class="ban"><h2 class="lbl" style="color:var(--def)">Prioritas ban</h2><div class="slots" id="banL"></div></div>
+ <div class="pick"><h2 class="lbl">Prioritas pick</h2><div class="slots" id="pickL"></div></div>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.bar{display:grid;grid-template-columns:40px minmax(0,1fr) 56px;gap:10px;align-items:center;margin-bottom:10px}
+.bar img{width:40px;height:40px;border-radius:3px}
+.tr{height:6px;background:var(--p2);margin-top:4px}.tr i{display:block;height:100%}
+.bar .n{text-align:end;font:800 22px "Saira Condensed"}
+</style>
+<section class="two">
+ <div><h2 class="lbl">Hero paling sering</h2><div id="heroS"></div></div>
+ <div><h2 class="lbl">Role & posisi</h2><div id="roleS"></div></div>
+</section>
+
+<style>
+.hist{display:grid;gap:4px}
+.m{display:grid;grid-template-columns:4px 44px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--p);padding:6px 10px 6px 0}
+.m>i{align-self:stretch}.m img{width:44px;height:44px;border-radius:3px}
+.m .r{font:800 italic 20px "Saira Condensed";text-transform:uppercase}
+.m .d{color:var(--mut);font-size:13px}
+.m button{min-height:34px;padding:0 10px;background:transparent;border:0;color:var(--mut)}
+</style>
+<section>
+ <h2 class="lbl">Riwayat match</h2>
+ <div class="hist" id="hist"></div>
+ <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button id="exp" style="background:transparent;font-size:14px">⬇ Backup data</button><label style="display:inline-flex;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:4px;font-size:14px;cursor:pointer;min-height:44px">⬆ Restore backup<input type="file" id="imp" accept=".json,application/json" hidden></label><button id="reset" style="background:transparent;font-size:14px;color:var(--mut)">Reset season</button></div>
+ <div class="mut" style="margin-top:8px">Data cuma ada di browser ini. Backup sebelum ganti HP atau hapus cache.</div>
+</section>
+</main>
+
+<style>
+dialog{background:var(--p);color:var(--ink);border:1px solid var(--gold);border-radius:6px;width:min(760px,96vw);max-height:88vh;padding:16px}
+dialog::backdrop{background:#000b}
+.fl{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.fl button{min-height:36px;padding:2px 12px}.fl button.on{background:var(--gold);color:#1a1200}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px;max-height:56vh;overflow:auto}
+.grid button{display:grid;justify-items:center;gap:2px;padding:4px;font:600 12px Saira;background:var(--p2)}
+.grid img{width:58px;height:58px;border-radius:3px}
+.rf label{display:grid;gap:4px;font-size:14px;color:var(--mut);margin-bottom:12px}
+</style>
+<dialog id="dlg">
+ <div style="display:flex;gap:8px"><input id="q" placeholder="Cari hero…" style="flex:1" aria-label="Cari hero"><button id="dx">Tutup</button></div>
+ <div class="fl" id="rf"></div>
+ <div class="grid" id="grid"></div>
+</dialog>
+<dialog id="edlg" style="width:min(440px,96vw)">
+ <h2 class="lbl">Edit match</h2>
+ <div class="rf">
+  <label>Hasil<select id="eR"><option value="W">Victory (menang)</option><option value="L">Defeat (kalah)</option></select></label>
+  <label>Hero<button class="hb" id="eH" type="button"></button></label>
+  <label>Posisi<select id="eP"><option value="">–</option><option>Gold Lane</option><option>EXP Lane</option><option>Mid</option><option>Jungle</option><option>Roam</option></select></label>
+  <label>KDA<input id="eK" placeholder="8/2/10"></label>
+  <label>Catatan<input id="eC"></label>
+  <label><span style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="eM" style="min-height:auto;width:20px;height:20px"> MVP</span></label>
+ </div>
+ <div class="mut" style="margin-bottom:12px">Kalau hasil diubah, bintang dan rank dihitung ulang dari match ini sampai yang terbaru.</div>
+ <div class="f"><button id="eCancel" style="background:transparent">Batal</button><button id="eOk" style="background:var(--gold);color:#1a1200">Simpan</button></div>
+</dialog>
+<dialog id="rdlg" style="width:min(420px,96vw)">
+ <h2 class="lbl">Atur rank sekarang</h2>
+ <div class="rf">
+  <label>Tier<select id="rT"></select></label>
+  <label id="rDw">Divisi<select id="rD"></select></label>
+  <label id="rGw"><span style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="rG" style="min-height:auto;width:20px;height:20px"> Masih Mythic grading (10 match pertama)</span></label>
+  <label id="rGnw">Match grading yang sudah dimainkan (0–10)<input id="rGn" type="number" min="0" max="9"></label>
+  <label id="rSw">Bintang<input id="rS" type="number" min="0"></label>
+ </div>
+ <div class="f"><button id="rCancel" style="background:transparent">Batal</button><button id="rOk" style="background:var(--gold);color:#1a1200">Simpan</button></div>
+</dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// tier: nama, jumlah divisi, bintang per divisi, warna
+const T=[["Warrior",3,3,"#a7b0bf"],["Elite",3,4,"#8fd3a0"],["Master",4,4,"#d9a441"],["Grandmaster",5,5,"#c06bff"],["Epic",5,5,"#3fd0c9"],["Legend",5,5,"#ffcc4d"],["Mythic",0,0,"#ff6b8b"]];
+const ROMAN=["","I","II","III","IV","V"];
+const ROLES={tank:"Tank",fighter:"Fighter",assassin:"Assassin",mage:"Mage",marksman:"Marksman",support:"Support"};
+const mythName=s=>s>=100?"Mythical Immortal":s>=50?"Mythical Glory":s>=25?"Mythical Honor":"Mythic";
+const mythCol=s=>s>=100?"#ff4d5e":s>=50?"#ff9a3c":s>=25?"#e070ff":"#ff6b8b";
+let H=[],HM={},sel=null,mode=null,role="all",db=null;
+let S={matches:[],ban:[],pick:[],rk:{t:4,d:5,s:0,g:null}};
+const img=n=>HM[n]?.i||"";
+const local={get(){try{return JSON.parse(localStorage.getItem("mlrank")||"null")}catch(e){return null}},set(v){try{localStorage.setItem("mlrank",JSON.stringify(v))}catch(e){}}};
+function load(o){
+ S=Object.assign(S,o);
+ if(!o.rk&&o.tier){ // data versi lama
+  const m={Warrior:0,Elite:1,Master:2,Grandmaster:3,Epic:4,Legend:5}[o.tier];
+  S.rk=m!=null?{t:m,d:T[m][1],s:Math.min(o.stars||0,T[m][2]),g:null}:{t:6,d:0,s:o.stars||0,g:null};
+ }
+}
+
+// ---- logika rank ----
+function win(r){
+ r={...r};
+ if(r.t===6){if(r.g!=null){r.g++;if(r.g>=10)r.g="done"}else r.s++;return r}
+ const [,divs,max]=T[r.t];
+ if(r.s<max)r.s++;
+ else if(r.d>1){r.d--;r.s=1}
+ else if(r.t===5){r.t=6;r.d=0;r.s=0;r.g=0}
+ else{r.t++;r.d=T[r.t][1];r.s=1}
+ return r;
+}
+function lose(r){
+ r={...r};
+ if(r.t===6){if(r.g!=null){r.g++;if(r.g>=10)r.g="done"}else if(r.s>0)r.s--;return r}
+ if(r.t===0)return r; // Warrior tidak kehilangan bintang
+ if(r.s>0)r.s--;
+ else if(r.d<T[r.t][1]){r.d++;r.s=T[r.t][2]-1}
+ else if(r.t>2){r.t--;r.d=1;r.s=T[r.t][2]-1} // bisa turun tier mulai Grandmaster ke atas
+ return r;
+}
+
+function emblem(col){return`<svg class="emb" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="eg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}"/><stop offset="1" stop-color="#0b0e17"/></linearGradient></defs><path d="M60 6 104 30v40c0 22-20 38-44 46C36 108 16 92 16 70V30z" fill="url(#eg)" stroke="${col}" stroke-width="3"/><path d="M60 26 86 40v26c0 13-11 23-26 28-15-5-26-15-26-28V40z" fill="#0b0e17" stroke="${col}" stroke-width="2" opacity=".85"/><path d="m60 42 6 13 14 1-11 9 4 14-13-8-13 8 4-14-11-9 14-1z" fill="${col}"/></svg>`}
+const star=on=>`<svg viewBox="0 0 24 24"><path d="m12 2 3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z" fill="${on?"var(--gold)":"none"}" stroke="var(--gold)" stroke-width="1.5"/></svg>`;
+
+function renderRank(){
+ const r=S.rk,p=$("rankp");let name,col,body;
+ if(r.t===6){
+  if(r.g!=null&&r.g!=="done"){name="Mythic";col=T[6][3];body=`<div class="mut" style="margin-top:8px">Mythic grading · match ${r.g}/10</div><div class="gr"><i style="width:${r.g*10}%"></i></div><div class="mut" style="margin-top:6px">Setelah 10 match, isi bintang hasil grading.</div>`}
+  else if(r.g==="done"){name="Mythic";col=T[6][3];body=`<div class="mut" style="margin-top:8px">Grading selesai.</div><button id="gDone" style="margin-top:8px;background:var(--gold);color:#1a1200;min-height:38px">Isi bintang hasil grading</button>`}
+  else{name=mythName(r.s);col=mythCol(r.s);const nx=r.s<25?25:r.s<50?50:r.s<100?100:null;body=`<div class="c" style="font-size:30px;font-weight:800;margin-top:6px">★ ${r.s}</div><div class="mut">${nx?`${nx-r.s} bintang lagi ke ${mythName(nx)}`:"Puncak tertinggi"}</div>`}
+ }else{
+  const[n,,max,c]=T[r.t];name=`${n} ${ROMAN[r.d]}`;col=c;
+  body=`<div class="pips">${Array.from({length:max},(_,i)=>star(i<r.s)).join("")}</div><div class="mut">${r.s}/${max} bintang</div>`;
+ }
+ p.style.setProperty("--tc",col);
+ p.innerHTML=`${emblem(col)}<div><div class="mut c" style="font-size:14px">Rank sekarang</div><h1 class="rn c">${esc(name)}</h1>${body}</div><button class="edit" id="rEdit">Ubah rank</button>`;
+}
+
+let saving=Promise.resolve(),DOC=null;
+function save(){
+ local.set(S);
+ render();
+}
+function bars(arr,withImg){return arr.map(([k,v])=>{const p=Math.round(v.w/v.n*100);return`<div class="bar"${withImg?"":' style="grid-template-columns:minmax(0,1fr) 56px"'}>${withImg?`<img alt="" src="${img(k)}">`:""}<div><b>${esc(k)}</b> <span class="mut">${v.w}W ${v.n-v.w}L</span><div class="tr"><i style="width:${p}%;background:var(--${p>=50?"vic":"def"})"></i></div></div><div class="n" style="color:var(--${p>=50?"vic":"def"})">${p}%</div></div>`}).join("")}
+function grp(f){const o={};for(const x of S.matches)for(const k of f(x)){(o[k]??={w:0,n:0});o[k].n++;if(x.r==="W")o[k].w++}return Object.entries(o).sort((a,b)=>b[1].n-a[1].n)}
+
+function render(){
+ renderRank();
+ const m=S.matches,w=m.filter(x=>x.r==="W").length,n=m.length;
+ let st=0,typ="";for(let i=m.length-1;i>=0;i--){if(!typ)typ=m[i].r;if(m[i].r===typ)st++;else break}
+ const today=new Date().toDateString(),td=m.filter(x=>new Date(x.t).toDateString()===today),tw=td.filter(x=>x.r==="W").length;
+ const wr=n?Math.round(w/n*100):0;
+ $("stats").innerHTML=`<div><b style="color:var(--${n?wr>=50?"vic":"def":"ink"})">${n?wr+"%":"–"}</b><span>win rate</span></div><div><b>${w}–${n-w}</b><span>W–L · ${n} match</span></div><div><b style="color:var(--${typ==="W"?"vic":"def"})">${st?st+(typ==="W"?"W":"L"):"–"}</b><span>streak</span></div><div><b style="color:var(--gold)">${tw}–${td.length-tw}</b><span>hari ini</span></div>`;
+ $("form").innerHTML=m.slice(-20).reverse().map(x=>`<i style="background:var(--${x.r==="W"?"vic":"def"})">${x.r}</i>`).join("")||'<span class="mut">Belum ada match. Tekan Victory atau Defeat setelah main.</span>';
+ const t=$("tilt");
+ if(typ==="L"&&st>=2){t.style.display="block";t.innerHTML=`<b>Kalah ${st}x beruntun.</b> ${st>=3?"Udahan dulu, istirahat 15–30 menit.":"Cek lagi draft dan hero pick sebelum lanjut."}`}
+ else if(td.length>=8){t.style.display="block";t.innerHTML=`<b>${td.length} match hari ini.</b> Sesi panjang bikin fokus turun.`}
+ else t.style.display="none";
+ for(const k of["ban","pick"])$(k+"L").innerHTML=S[k].map((h,i)=>`<div class="sl" tabindex="0"><img alt="" src="${img(h)}"><span class="no">${i+1}</span><span class="nm">${esc(h)}</span><span class="tools"><button data-mv="${k},${i},-1" aria-label="Geser kiri">◀</button><button data-mv="${k},${i},1" aria-label="Geser kanan">▶</button><button data-rm="${k},${i}" aria-label="Hapus">✕</button></span></div>`).join("")+`<button class="sl empty" data-add="${k}" aria-label="Tambah hero">+</button>`;
+ const hs=grp(x=>x.h?[x.h]:[]).slice(0,8);
+ $("heroS").innerHTML=bars(hs,1)||'<div class="mut">Pilih hero saat mencatat match supaya ini terisi.</div>';
+ const ro=grp(x=>(HM[x.h]?.r||[]).map(r=>ROLES[r])),po=grp(x=>x.p?[x.p]:[]);
+ $("roleS").innerHTML=(ro.length?bars(ro):"")+(po.length?'<div style="height:10px"></div>'+bars(po):"")||'<div class="mut">Belum ada data.</div>';
+ $("hist").innerHTML=m.slice(-60).reverse().map(x=>{const d=new Date(x.t),c=x.r==="W"?"vic":"def";return`<div class="m"><i style="background:var(--${c})"></i>${x.h?`<img alt="" src="${img(x.h)}">`:'<span></span>'}<div><span class="r" style="color:var(--${c})">${x.r==="W"?"Victory":"Defeat"}</span>${x.mvp?' <b style="color:var(--gold)">MVP</b>':""} <span class="d">${esc(x.h||"")}${x.p?" · "+esc(x.p):""}${x.k?" · "+esc(x.k):""} · ${d.toLocaleDateString("id-ID",{day:"numeric",month:"short"})} ${d.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})}</span>${x.c?`<div class="d">${esc(x.c)}</div>`:""}</div><span><button data-ed="${x.t}" aria-label="Edit match">✎</button><button data-del="${x.t}" aria-label="Hapus match">✕</button></span></div>`}).join("")||'<div class="mut">Belum ada match.</div>';
+}
+
+function setSel(h){sel=h;$("heroBtn").innerHTML=h?`<img alt="" src="${img(h)}"><span><b>${esc(h)}</b><br><span class="mut">ganti hero</span></span>`:'<span class="ph"></span><span class="mut">Hero yang kamu pakai…</span>'}
+function rec(r){
+ S.matches.push({t:Date.now(),r,h:sel,p:$("pos").value,k:$("kda").value.trim(),c:$("note").value.trim(),mvp:$("mvp").checked,prev:S.rk});
+ S.rk=r==="W"?win(S.rk):lose(S.rk);
+ $("kda").value="";$("note").value="";$("mvp").checked=false;save();
+ if(S.rk.g==="done")openRank();
+}
+$("bW").onclick=()=>rec("W");$("bL").onclick=()=>rec("L");
+$("undo").onclick=()=>{const x=S.matches.pop();if(!x)return;if(x.prev)S.rk=x.prev;save()};
+let armed=0;$("reset").onclick=e=>{if(!armed){armed=1;e.target.textContent="Klik lagi untuk hapus semua match";setTimeout(()=>{armed=0;e.target.textContent="Reset season"},3000);return}armed=0;e.target.textContent="Reset season";S.matches=[];save()};
+
+// dialog rank
+$("rT").innerHTML=T.map((t,i)=>`<option value="${i}">${t[0]}</option>`).join("");
+function syncRankForm(){
+ const t=+$("rT").value,my=t===6,g=$("rG").checked;
+ $("rDw").style.display=my?"none":"";$("rGw").style.display=my?"":"none";$("rGnw").style.display=my&&g?"":"none";$("rSw").style.display=my&&g?"none":"";
+ if(!my){const cur=+$("rD").value;$("rD").innerHTML=Array.from({length:T[t][1]},(_,i)=>T[t][1]-i).map(d=>`<option value="${d}">${ROMAN[d]}</option>`).join("");if(cur&&cur<=T[t][1])$("rD").value=cur;$("rS").max=T[t][2]}else $("rS").removeAttribute("max");
+}
+function openRank(){
+ const r=S.rk;$("rT").value=r.t;$("rG").checked=r.t===6&&r.g!=null&&r.g!=="done";$("rGn").value=typeof r.g==="number"?r.g:0;$("rS").value=r.s;
+ syncRankForm();if(r.t<6)$("rD").value=r.d;$("rdlg").showModal();
+}
+$("rT").onchange=syncRankForm;$("rG").onchange=syncRankForm;
+$("rCancel").onclick=()=>$("rdlg").close();
+$("rOk").onclick=()=>{
+ const t=+$("rT").value;
+ if(t===6)S.rk=$("rG").checked?{t,d:0,s:0,g:Math.min(9,Math.max(0,+$("rGn").value||0))}:{t,d:0,s:Math.max(0,+$("rS").value||0),g:null};
+ else S.rk={t,d:+$("rD").value,s:Math.min(T[t][2],Math.max(0,+$("rS").value||0)),g:null};
+ $("rdlg").close();save();
+};
+
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ if(b.id==="rEdit"||b.id==="gDone"){openRank();if(b.id==="gDone"){$("rG").checked=false;syncRankForm();$("rS").focus()}}
+ if(b.dataset.mv){const[k,i,d]=b.dataset.mv.split(",");const a=S[k],j=+i+ +d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];save()}
+ if(b.dataset.rm){const[k,i]=b.dataset.rm.split(",");S[k].splice(+i,1);save()}
+ if(b.dataset.del){const i=S.matches.findIndex(x=>x.t===+b.dataset.del);if(i<0)return;const pv=S.matches[i].prev;S.matches.splice(i,1);replay(i,pv);save()}
+ if(b.dataset.ed)openEdit(+b.dataset.ed);
+ if(b.dataset.add)openDlg(b.dataset.add);
+ if(b.dataset.h){const h=b.dataset.h;if(mode==="use")setSel(h);else if(mode==="edit"){eHero=h;drawEH()}else if(!S[mode].includes(h)){S[mode].push(h);save()}$("dlg").close()}
+ if(b.dataset.role){role=b.dataset.role;drawGrid()}
+});
+// recompute rank dari match ke-i
+function replay(i,start){if(!start)return;let r=start;for(let j=i;j<S.matches.length;j++){S.matches[j].prev=r;r=S.matches[j].r==="W"?win(r):lose(r)}S.rk=r}
+let eT=null,eHero=null;
+function drawEH(){$("eH").innerHTML=eHero?`<img alt="" src="${img(eHero)}"><b>${esc(eHero)}</b>`:'<span class="ph"></span><span class="mut">Pilih hero</span>'}
+function openEdit(t){const x=S.matches.find(m=>m.t===t);if(!x)return;eT=t;eHero=x.h;$("eR").value=x.r;$("eP").value=x.p||"";$("eK").value=x.k||"";$("eC").value=x.c||"";$("eM").checked=!!x.mvp;drawEH();$("edlg").showModal()}
+$("eH").onclick=()=>openDlg("edit");
+$("eCancel").onclick=()=>$("edlg").close();
+$("eOk").onclick=()=>{const i=S.matches.findIndex(m=>m.t===eT);if(i<0)return;const x=S.matches[i],ch=x.r!==$("eR").value;Object.assign(x,{r:$("eR").value,h:eHero,p:$("eP").value,k:$("eK").value.trim(),c:$("eC").value.trim(),mvp:$("eM").checked});if(ch)replay(i,x.prev);$("edlg").close();save()};
+$("heroBtn").onclick=()=>openDlg("use");$("dx").onclick=()=>$("dlg").close();
+function openDlg(m){mode=m;$("q").value="";drawGrid();$("dlg").showModal();$("q").focus()}
+function drawGrid(){
+ $("rf").innerHTML=[["all","Semua"],...Object.entries(ROLES)].map(([k,v])=>`<button data-role="${k}" class="${role===k?"on":""}">${v}</button>`).join("");
+ const q=$("q").value.toLowerCase();
+ $("grid").innerHTML=H.filter(h=>(role==="all"||h.r.includes(role))&&h.n.toLowerCase().includes(q)).map(h=>`<button data-h="${esc(h.n)}"><img alt="" src="${h.i}" loading="lazy">${esc(h.n)}</button>`).join("")||'<div class="mut">Hero tidak ditemukan.</div>';
+}
+$("q").oninput=drawGrid;
+
+$("exp").onclick=()=>{const b=new Blob([JSON.stringify(S)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="ml-tracker-backup-"+new Date().toLocaleDateString("en-CA")+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$("imp").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const o=JSON.parse(t);if(!Array.isArray(o.matches))throw 0;S={matches:[],ban:[],pick:[],rk:{t:4,d:5,s:0,g:null}};load(o);save();$("sync").textContent="Backup dipulihkan ✓"}).catch(()=>$("sync").textContent="File backup tidak valid");e.target.value=""};
+setSel(null);
+fetch("heroes.json").then(r=>r.json()).then(d=>{H=d.sort((a,b)=>a.n.localeCompare(b.n));for(const h of H)HM[h.n]=h;render();setSel(sel)}).catch(()=>{});
+const L=local.get();// data pribadi tiap orang
+if(L)load(L);render();
+$("sync").textContent="Data tersimpan di browser ini · backup rutin ya";
+}
+</script>
+</body></html>
