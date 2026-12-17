@@ -1,7 +1,33 @@
 # Solo Rank Tracker ML
 
-Pencatat solo ranked Mobile Legends: Victory/Defeat per match, rank dengan divisi dan bintang, Mythic grading, prioritas ban/pick, statistik per hero, riwayat yang bisa diedit.
+Pencatat solo ranked Mobile Legends bergaya layar draft.
 
-Data tersimpan di localStorage browser. Pakai tombol Backup/Restore untuk pindah device.
+**Live:** https://kangkungmozzarella.github.io/ml-tracker/
 
-Icon hero dari [Ceplin03/database-mlbb](https://github.com/Ceplin03/database-mlbb.Mobile-Legends-Bang-Bang).
+## Fitur
+
+- Tombol **Victory / Defeat** sekali tap, lengkap dengan hero, posisi, KDA, MVP, dan catatan singkat
+- Rank dengan divisi dan bintang, termasuk Mythic grading 10 match
+- Statistik season: win rate, W-L, streak, dan hasil hari ini
+- Peringatan saat kalah beruntun atau sesi main terlalu panjang
+- Prioritas ban dan pick dengan potret hero, bisa diurutkan
+- Statistik per hero dan riwayat match yang bisa diedit atau dihapus
+- Tombol batalkan untuk match terakhir
+
+## Data
+
+Semua data tersimpan di localStorage browser, tidak ada server. Pakai tombol **Backup/Restore** untuk memindahkan data ke device lain.
+
+## Menjalankan lokal
+
+Situs ini statis, tanpa build. Karena `heroes.json` dimuat lewat fetch, jalankan dengan server lokal:
+
+```sh
+python3 -m http.server 8000
+```
+
+Lalu buka http://localhost:8000.
+
+## Kredit
+
+Ikon hero dari [Ceplin03/database-mlbb](https://github.com/Ceplin03/database-mlbb.Mobile-Legends-Bang-Bang).
