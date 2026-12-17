@@ -17,6 +17,7 @@ button{cursor:pointer;font-weight:600}:focus-visible{outline:2px solid var(--gol
 .lbl{font-family:"Saira Condensed";font-weight:800;color:var(--gold);font-size:15px;letter-spacing:.06em;text-transform:uppercase;margin:0 0 10px;display:flex;align-items:center;gap:10px}
 .lbl::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gold),transparent)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.ft{text-align:center;padding:24px 16px 32px;color:var(--mut);font-size:13px;border-top:1px solid var(--line)}.ft a{color:var(--gold);text-decoration:none}.ft a:hover{text-decoration:underline}
 </style></head><body>
 
 <style>
@@ -129,6 +130,7 @@ main{padding:24px 0 48px;display:grid;gap:28px}
  <div class="mut" style="margin-top:8px">Data cuma ada di browser ini. Backup sebelum ganti HP atau hapus cache.</div>
 </section>
 </main>
+<footer class="ft">© <span id="yr">2026</span> <a href="https://github.com/kangkungmozzarella" target="_blank" rel="noopener">kangkungmozzarella</a> · Fan-made, tidak berafiliasi dengan Moonton</footer>
 
 <style>
 dialog{background:var(--p);color:var(--ink);border:1px solid var(--gold);border-radius:6px;width:min(760px,96vw);max-height:88vh;padding:16px}
@@ -326,4 +328,5 @@ if(L)load(L);render();
 $("sync").textContent="Data tersimpan di browser ini · backup rutin ya";
 }
 </script>
+<script>document.getElementById("yr").textContent=new Date().getFullYear()</script>
 </body></html>
