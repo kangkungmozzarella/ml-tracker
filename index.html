@@ -345,6 +345,8 @@ function step(r,x){
  const grading=r.t===6&&r.g!=null&&r.g!=="done";
  return x.sp&&!grading?{...r}:lose(r);
 }
+// bonus benar-benar terpakai? (tidak berlaku kalau kemenangan itu membawa ke Mythic)
+const bonusOn=x=>!!(x.b&&x.r==="W"&&x.prev&&x.prev.t<6&&win(x.prev).t<6);
 function emblem(col){return`<svg class="emb" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="eg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}"/><stop offset="1" stop-color="#0b0e17"/></linearGradient></defs><path d="M60 6 104 30v40c0 22-20 38-44 46C36 108 16 92 16 70V30z" fill="url(#eg)" stroke="${col}" stroke-width="3"/><path d="M60 26 86 40v26c0 13-11 23-26 28-15-5-26-15-26-28V40z" fill="#0b0e17" stroke="${col}" stroke-width="2" opacity=".85"/><path d="m60 42 6 13 14 1-11 9 4 14-13-8-13 8 4-14-11-9 14-1z" fill="${col}"/></svg>`}
 const star=on=>`<svg viewBox="0 0 24 24"><path d="m12 2 3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z" fill="${on?"var(--gold)":"none"}" stroke="var(--gold)" stroke-width="1.5"/></svg>`;
 
@@ -390,7 +392,7 @@ function render(){
  $("roleS").innerHTML=(ro.length?bars(ro):"")+(po.length?'<div style="height:10px"></div>'+bars(po):"")||'<div class="mut">Belum ada data.</div>';
  renderGoal(td);renderChart();renderHours();renderKDA();renderRecent();
  $("hfC").innerHTML=hf?`<span class="chip">${img(hf)?`<img alt="" src="${img(hf)}" style="width:22px;height:22px">`:""}${esc(hf)} · ${m.filter(x=>x.h===hf).length} match<button data-hfx="1" aria-label="Hapus filter">✕</button></span>`:"";
- $("hist").innerHTML=(hf?m.filter(x=>x.h===hf):m).slice(-60).reverse().map(x=>{const d=new Date(x.t),c=x.r==="W"?"vic":"def";return`<div class="m"><i style="background:var(--${c})"></i>${x.h?`<img alt="" src="${img(x.h)}">`:'<span></span>'}<div><span class="r" style="color:var(--${c})">${x.r==="W"?"Victory":"Defeat"}</span>${x.mvp?' <b style="color:var(--gold)">MVP</b>':""}${x.b?'<span class="bdg" style="background:#3fa9ff33;color:var(--vic)">+2 ★</span>':""}${x.sp?'<span class="bdg" style="background:#ff4d5e33;color:var(--def)">🛡 PROTECTED</span>':""} <span class="d">${esc(x.h||"")}${x.p?" · "+esc(x.p):""}${x.k?" · "+esc(x.k):""} · ${d.toLocaleDateString("id-ID",{day:"numeric",month:"short"})} ${d.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})}</span>${x.c?`<div class="d">${esc(x.c)}</div>`:""}</div><span><button data-ed="${x.t}" aria-label="Edit match">✎</button><button data-del="${x.t}" aria-label="Hapus match">✕</button></span></div>`}).join("")||'<div class="mut">Belum ada match.</div>';
+ $("hist").innerHTML=(hf?m.filter(x=>x.h===hf):m).slice(-60).reverse().map(x=>{const d=new Date(x.t),c=x.r==="W"?"vic":"def";return`<div class="m"><i style="background:var(--${c})"></i>${x.h?`<img alt="" src="${img(x.h)}">`:'<span></span>'}<div><span class="r" style="color:var(--${c})">${x.r==="W"?"Victory":"Defeat"}</span>${x.mvp?' <b style="color:var(--gold)">MVP</b>':""}${bonusOn(x)?'<span class="bdg" style="background:#3fa9ff33;color:var(--vic)">+2 ★</span>':""}${x.sp?'<span class="bdg" style="background:#ff4d5e33;color:var(--def)">🛡 PROTECTED</span>':""} <span class="d">${esc(x.h||"")}${x.p?" · "+esc(x.p):""}${x.k?" · "+esc(x.k):""} · ${d.toLocaleDateString("id-ID",{day:"numeric",month:"short"})} ${d.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})}</span>${x.c?`<div class="d">${esc(x.c)}</div>`:""}</div><span><button data-ed="${x.t}" aria-label="Edit match">✎</button><button data-del="${x.t}" aria-label="Hapus match">✕</button></span></div>`}).join("")||'<div class="mut">Belum ada match.</div>';
 }
 
 function renderGoal(td){
@@ -570,7 +572,7 @@ $("rcShare").onclick=async()=>{const b=await rcCanvas(),f=new File([b],`ml-recap
 function setSel(h){sel=h;$("heroBtn").classList.toggle("on",!!h);$("heroBtn").innerHTML=h?`<img alt="" src="${img(h)}"><span class="ht"><b>${esc(h)}</b><br><span class="mut">Hero match ini</span></span><span class="tag">Ganti</span>`:'<span class="ph">+</span><span class="ht"><b>Pilih hero</b><br><span class="mut">Hero yang kamu pakai di match ini</span></span><span class="tag">Pilih</span>';renderRecent()}
 function rec(r){
  const x={t:Date.now(),r,h:sel,p:$("pos").value,k:$("kda").value.trim(),c:$("note").value.trim(),mvp:$("mvp").checked,prev:S.rk};
- if(r==="W"&&$("bonus").checked&&S.rk.t<6)x.b=true;
+ if(r==="W"&&$("bonus").checked&&S.rk.t<6&&win(S.rk).t<6)x.b=true;
  if(r==="L"&&$("prot").checked)x.sp=true;
  S.matches.push(x);
  const a=S.rk;S.rk=step(S.rk,x);
