@@ -22,6 +22,7 @@ Pencatat solo ranked Mobile Legends bergaya layar draft.
 - Statistik KDA: ratio, rata-rata K/D/A per hero, match terbaik, dan peringatan saat KDA turun
 - 5 hero terakhir bisa dipilih sekali tap, posisi terisi otomatis
 - Bisa di-install ke home screen dan jalan offline (PWA)
+- Season Recap: rangkuman season dalam slide ala Story, tiap slide bisa di-share
 
 ## Data
 

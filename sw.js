@@ -1,5 +1,5 @@
 // Network-first untuk semua file situs: update langsung muncul saat online, cache dipakai saat offline.
-const C = "ml-tracker-v1";
+const C = "ml-tracker-v2";
 const CORE = ["./", "index.html", "heroes.json", "favicon.svg", "manifest.webmanifest", "icon-192.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
