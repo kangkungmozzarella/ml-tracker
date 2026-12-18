@@ -19,6 +19,9 @@ Pencatat solo ranked Mobile Legends bergaya layar draft.
 - Target sesi harian (bintang dan batas match)
 - Statistik jam main terbaik
 - Kartu share untuk Threads/IG Story
+- Statistik KDA: ratio, rata-rata K/D/A per hero, match terbaik, dan peringatan saat KDA turun
+- 5 hero terakhir bisa dipilih sekali tap, posisi terisi otomatis
+- Bisa di-install ke home screen dan jalan offline (PWA)
 
 ## Data
 

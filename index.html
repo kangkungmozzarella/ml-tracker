@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="id"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b0e17">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ML Tracker">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>Solo Rank Tracker ML</title>
 <meta name="description" content="Pencatat solo ranked Mobile Legends bergaya layar draft: rank lengkap dengan divisi dan bintang, Mythic grading 10 match, tombol Victory/Defeat, slot ban dan pick dengan potret hero, statistik per hero dan riwayat match. Gelap dengan aksen emas, biru victory dan merah defeat.">
@@ -50,6 +56,7 @@ button{cursor:pointer;font-weight:600}:focus-visible{outline:2px solid var(--gol
 <section class="hero" id="top">
  <div class="rankp" id="rankp"></div>
  <div class="play">
+  <div class="rc" id="recent"></div>
   <button class="hb" id="heroBtn"></button>
   <div class="f">
    <select id="pos" aria-label="Posisi"><option value="">Posisi</option><option>Gold Lane</option><option>EXP Lane</option><option>Mid</option><option>Jungle</option><option>Roam</option></select>
@@ -144,6 +151,29 @@ button.bar.on{outline:1px solid var(--gold)}
 .tools button{min-height:28px;padding:0 7px;font-size:12px;background:#000c;border:0}
 @media(hover:none){.tools{display:flex}}
 </style>
+<style>
+.rc{display:flex;gap:6px;align-items:center;flex-wrap:wrap;flex:1 1 100%}
+.rc:empty{display:none}
+.rc .mut{font-size:13px;margin-inline-end:2px}
+.rc button{padding:2px;min-height:0;width:48px;height:48px;border:2px solid var(--line);background:var(--p);position:relative;border-radius:4px}
+.rc button img{width:100%;height:100%;border-radius:2px;display:block}
+.rc button.on{border-color:var(--gold);box-shadow:0 0 0 2px #d9a44155}
+.rc button:hover{border-color:var(--gold)}
+.kda{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.kda>div{background:var(--p);border:1px solid var(--line);padding:10px 12px}
+.kda b{display:block;font:800 30px/1.1 "Saira Condensed"}
+.kda span{color:var(--mut);font-size:13px}
+.kt{display:grid;gap:4px}
+.kr{display:grid;grid-template-columns:36px minmax(0,1fr) auto auto;gap:10px;align-items:center;background:var(--p);padding:4px 10px 4px 4px}
+.kr img{width:36px;height:36px;border-radius:3px}
+.kr .v{font:800 22px "Saira Condensed";min-width:52px;text-align:end}
+.kr .s{color:var(--mut);font-size:13px;white-space:nowrap}
+#inst{display:none}
+</style>
+<section>
+ <h2 class="lbl">Statistik KDA</h2>
+ <div id="kdaS"></div>
+</section>
 <section class="draft">
  <div class="ban"><h2 class="lbl" style="color:var(--def)">Prioritas ban</h2><div class="slots" id="banL"></div></div>
  <div class="pick"><h2 class="lbl">Prioritas pick</h2><div class="slots" id="pickL"></div></div>
@@ -174,7 +204,7 @@ button.bar.on{outline:1px solid var(--gold)}
  <h2 class="lbl" id="histH">Riwayat match</h2>
  <div id="hfC"></div>
  <div class="hist" id="hist"></div>
- <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button id="exp" style="background:transparent;font-size:14px">⬇ Backup data</button><label style="display:inline-flex;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:4px;font-size:14px;cursor:pointer;min-height:44px">⬆ Restore backup<input type="file" id="imp" accept=".json,application/json" hidden></label><button id="reset" style="background:transparent;font-size:14px;color:var(--mut)">Reset season</button></div>
+ <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button id="exp" style="background:transparent;font-size:14px">⬇ Backup data</button><label style="display:inline-flex;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:4px;font-size:14px;cursor:pointer;min-height:44px">⬆ Restore backup<input type="file" id="imp" accept=".json,application/json" hidden></label><button id="inst" style="font-size:14px">📲 Install aplikasi</button><button id="reset" style="background:transparent;font-size:14px;color:var(--mut)">Reset season</button></div>
  <div class="mut" style="margin-top:8px">Data cuma ada di browser ini. Backup sebelum ganti HP atau hapus cache.</div>
 </section>
 </main>
@@ -315,7 +345,7 @@ function render(){
  $("heroS").innerHTML=bars(hs,1,1)||'<div class="mut">Pilih hero saat mencatat match supaya ini terisi.</div>';
  const ro=grp(x=>(HM[x.h]?.r||[]).map(r=>ROLES[r])),po=grp(x=>x.p?[x.p]:[]);
  $("roleS").innerHTML=(ro.length?bars(ro):"")+(po.length?'<div style="height:10px"></div>'+bars(po):"")||'<div class="mut">Belum ada data.</div>';
- renderGoal(td);renderChart();renderHours();
+ renderGoal(td);renderChart();renderHours();renderKDA();renderRecent();
  $("hfC").innerHTML=hf?`<span class="chip">${img(hf)?`<img alt="" src="${img(hf)}" style="width:22px;height:22px">`:""}${esc(hf)} · ${m.filter(x=>x.h===hf).length} match<button data-hfx="1" aria-label="Hapus filter">✕</button></span>`:"";
  $("hist").innerHTML=(hf?m.filter(x=>x.h===hf):m).slice(-60).reverse().map(x=>{const d=new Date(x.t),c=x.r==="W"?"vic":"def";return`<div class="m"><i style="background:var(--${c})"></i>${x.h?`<img alt="" src="${img(x.h)}">`:'<span></span>'}<div><span class="r" style="color:var(--${c})">${x.r==="W"?"Victory":"Defeat"}</span>${x.mvp?' <b style="color:var(--gold)">MVP</b>':""} <span class="d">${esc(x.h||"")}${x.p?" · "+esc(x.p):""}${x.k?" · "+esc(x.k):""} · ${d.toLocaleDateString("id-ID",{day:"numeric",month:"short"})} ${d.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})}</span>${x.c?`<div class="d">${esc(x.c)}</div>`:""}</div><span><button data-ed="${x.t}" aria-label="Edit match">✎</button><button data-del="${x.t}" aria-label="Hapus match">✕</button></span></div>`}).join("")||'<div class="mut">Belum ada match.</div>';
 }
@@ -410,7 +440,37 @@ const dl=()=>{const a=document.createElement("a");a.href=$("shImg").src;a.downlo
 $("shDl").onclick=dl;$("shX").onclick=()=>$("shdlg").close();
 $("shGo").onclick=async()=>{const f=shFile();if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],text:"Progress solo rank-ku 🔥 kangkungmozzarella.github.io/ml-tracker"})}catch(e){}}else dl()};
 
-function setSel(h){sel=h;$("heroBtn").classList.toggle("on",!!h);$("heroBtn").innerHTML=h?`<img alt="" src="${img(h)}"><span class="ht"><b>${esc(h)}</b><br><span class="mut">Hero match ini</span></span><span class="tag">Ganti</span>`:'<span class="ph">+</span><span class="ht"><b>Pilih hero</b><br><span class="mut">Hero yang kamu pakai di match ini</span></span><span class="tag">Pilih</span>'}
+const KR=/^\s*(\d{1,3})\s*[\/\-]\s*(\d{1,3})\s*[\/\-]\s*(\d{1,3})\s*$/;
+const pk=x=>{const q=KR.exec(x.k||"");return q?{k:+q[1],d:+q[2],a:+q[3]}:null};
+const ratio=(k,d,a)=>(k+a)/Math.max(d,1);
+const f1=v=>v.toFixed(1).replace(".",",");
+function renderKDA(){
+ const el=$("kdaS"),ms=S.matches.map(x=>({x,q:pk(x)})).filter(o=>o.q);
+ if(!ms.length){el.innerHTML='<div class="mut">Isi KDA (contoh 8/2/10) saat mencatat match supaya statistik ini muncul.</div>';return}
+ const sum=a=>a.reduce((t,o)=>({k:t.k+o.q.k,d:t.d+o.q.d,a:t.a+o.q.a}),{k:0,d:0,a:0});
+ const tot=sum(ms),n=ms.length,rt=ratio(tot.k,tot.d,tot.a);
+ const best=ms.reduce((b,o)=>ratio(o.q.k,o.q.d,o.q.a)+(o.x.r==="W"?.01:0)>ratio(b.q.k,b.q.d,b.q.a)+(b.x.r==="W"?.01:0)?o:b);
+ const rc=v=>v>=3?"var(--vic)":v>=2?"var(--gold)":"var(--def)";
+ // tren per posisi: 3 match terakhir vs sebelumnya
+ let warn="";
+ const byPos={};for(const o of ms)if(o.x.p)(byPos[o.x.p]??=[]).push(o);
+ for(const[pp,a]of Object.entries(byPos)){if(a.length<6)continue;const l=sum(a.slice(-3)),e=sum(a.slice(0,-3)),rl=ratio(l.k,l.d,l.a),re=ratio(e.k,e.d,e.a);if(rl<re*.7){warn+=`<div class="tilt" style="display:block;margin:0 0 12px"><b>KDA ${esc(pp)} turun.</b> 3 match terakhir ${f1(rl)}, biasanya ${f1(re)}.</div>`}}
+ const bh={};for(const o of ms)if(o.x.h)(bh[o.x.h]??=[]).push(o);
+ const rows=Object.entries(bh).map(([h,a])=>{const t=sum(a);return{h,n:a.length,t,r:ratio(t.k,t.d,t.a),w:a.filter(o=>o.x.r==="W").length}}).sort((a,b)=>b.n-a.n||b.r-a.r).slice(0,10);
+ const bq=best.q;
+ el.innerHTML=warn+`<div class="kda">
+  <div><b style="color:${rc(rt)}">${f1(rt)}</b><span>KDA ratio · ${n} match</span></div>
+  <div><b>${f1(tot.k/n)} / ${f1(tot.d/n)} / ${f1(tot.a/n)}</b><span>rata-rata K / D / A</span></div>
+  <div><b style="color:var(--gold)">${bq.k}/${bq.d}/${bq.a}</b><span>match terbaik${best.x.h?" · "+esc(best.x.h):""}${best.x.r==="W"?" · Victory":""}</span></div>
+ </div><div class="kt">${rows.map(o=>`<div class="kr"><img alt="" src="${img(o.h)}"><div><b>${esc(o.h)}</b> <span class="s">${o.n} match</span></div><span class="s">${f1(o.t.k/o.n)} / ${f1(o.t.d/o.n)} / ${f1(o.t.a/o.n)}</span><span class="v" style="color:${rc(o.r)}">${f1(o.r)}</span></div>`).join("")}</div>
+ <div class="mut" style="font-size:13px;margin-top:8px">KDA ratio = (kill + assist) ÷ death. Biru ≥ 3, emas ≥ 2.</div>`;
+}
+function renderRecent(){
+ const seen=[];for(let i=S.matches.length-1;i>=0&&seen.length<5;i--){const h=S.matches[i].h;if(h&&!seen.includes(h))seen.push(h)}
+ $("recent").innerHTML=seen.length?'<span class="mut">Terakhir:</span>'+seen.map(h=>`<button data-rh="${esc(h)}" class="${sel===h?"on":""}" aria-label="Pakai ${esc(h)}" title="${esc(h)}"><img alt="" src="${img(h)}"></button>`).join(""):"";
+}
+function pickHero(h){setSel(h);if(!$("pos").value){for(let i=S.matches.length-1;i>=0;i--)if(S.matches[i].h===h&&S.matches[i].p){$("pos").value=S.matches[i].p;break}}}
+function setSel(h){sel=h;$("heroBtn").classList.toggle("on",!!h);$("heroBtn").innerHTML=h?`<img alt="" src="${img(h)}"><span class="ht"><b>${esc(h)}</b><br><span class="mut">Hero match ini</span></span><span class="tag">Ganti</span>`:'<span class="ph">+</span><span class="ht"><b>Pilih hero</b><br><span class="mut">Hero yang kamu pakai di match ini</span></span><span class="tag">Pilih</span>';renderRecent()}
 function rec(r){
  S.matches.push({t:Date.now(),r,h:sel,p:$("pos").value,k:$("kda").value.trim(),c:$("note").value.trim(),mvp:$("mvp").checked,prev:S.rk});
  const a=S.rk;S.rk=r==="W"?win(S.rk):lose(S.rk);
@@ -449,8 +509,9 @@ document.addEventListener("click",e=>{
  if(b.dataset.del){const i=S.matches.findIndex(x=>x.t===+b.dataset.del);if(i<0)return;const pv=S.matches[i].prev;S.matches.splice(i,1);replay(i,pv);save()}
  if(b.dataset.ed)openEdit(+b.dataset.ed);
  if(b.dataset.add)openDlg(b.dataset.add);
- if(b.dataset.h){const h=b.dataset.h;if(mode==="use")setSel(h);else if(mode==="edit"){eHero=h;drawEH()}else if(!S[mode].includes(h)){S[mode].push(h);save()}$("dlg").close()}
+ if(b.dataset.h){const h=b.dataset.h;if(mode==="use")pickHero(h);else if(mode==="edit"){eHero=h;drawEH()}else if(!S[mode].includes(h)){S[mode].push(h);save()}$("dlg").close()}
  if(b.dataset.role){role=b.dataset.role;drawGrid()}
+ if(b.dataset.rh)pickHero(sel===b.dataset.rh?null:b.dataset.rh);
  if(b.dataset.hf!=null){hf=hf===b.dataset.hf?null:b.dataset.hf;render();if(hf)$("histH").scrollIntoView({behavior:RM.matches?"auto":"smooth"})}
  if(b.dataset.hfx){hf=null;render()}
 });
@@ -478,6 +539,9 @@ fetch("heroes.json").then(r=>r.json()).then(d=>{H=d.sort((a,b)=>a.n.localeCompar
 const L=local.get();// data pribadi tiap orang
 if(L)load(L);render();
 $("sync").textContent="Data tersimpan di browser ini · backup rutin ya";
+if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+let bip=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();bip=e;$("inst").style.display=""});
+$("inst").onclick=async()=>{if(!bip)return;bip.prompt();await bip.userChoice.catch(()=>{});bip=null;$("inst").style.display="none"};
 }
 </script>
 <script>document.getElementById("yr").textContent=new Date().getFullYear()</script>
