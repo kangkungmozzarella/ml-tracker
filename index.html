@@ -71,12 +71,59 @@ main{padding:24px 0 48px;display:grid;gap:28px}
 .form i{flex:1;max-width:28px;height:28px;display:grid;place-items:center;font:800 13px "Saira Condensed";font-style:normal;color:#fff}
 .tilt{margin-top:12px;padding:10px 14px;border-left:3px solid var(--def);background:#2a1119;display:none}
 </style>
+<style>
+/* efek */
+#fx{position:fixed;inset:0;pointer-events:none;z-index:50;display:grid;place-items:center;overflow:hidden}
+.flash{position:absolute;inset:0;animation:fl .7s ease-out forwards}
+@keyframes fl{from{opacity:.55}to{opacity:0}}
+.bn{text-align:center;animation:bn 2.2s cubic-bezier(.2,.9,.3,1.2) forwards;text-shadow:0 4px 30px #000}
+.bn small{display:block;font:800 clamp(18px,3vw,28px) "Saira Condensed";letter-spacing:.3em;color:var(--ink)}
+.bn b{display:block;font:800 italic clamp(54px,11vw,120px)/1 "Saira Condensed";text-transform:uppercase}
+@keyframes bn{0%{transform:scale(.3);opacity:0}15%{transform:scale(1.08);opacity:1}25%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(1.04)}}
+.fly{position:absolute;font:800 clamp(34px,6vw,56px) "Saira Condensed";animation:fly 1.2s ease-out forwards}
+@keyframes fly{from{transform:translateY(20px);opacity:0}25%{opacity:1}to{transform:translateY(-90px);opacity:0}}
+.spk{position:absolute;width:10px;height:10px;background:var(--gold);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);animation:spk 1s ease-out forwards}
+@keyframes spk{from{transform:translate(0,0) scale(1.4);opacity:1}to{transform:translate(var(--x),var(--y)) scale(0) rotate(180deg);opacity:0}}
+.shake{animation:sh .45s}
+@keyframes sh{20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(3px)}}
+.glow .emb{animation:gl 1.1s ease-out}
+@keyframes gl{0%{filter:drop-shadow(0 0 0 var(--tc))}30%{filter:drop-shadow(0 0 28px var(--tc));transform:scale(1.08)}100%{filter:none}}
+@media(prefers-reduced-motion:reduce){.bn,.fly,.spk,.shake,.glow .emb{animation-duration:.01s}}
+/* target sesi */
+.goal{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:14px;background:var(--p);padding:12px 14px;border:1px solid var(--line)}
+.goal label{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:14px}
+.goal input{width:64px;min-height:34px;padding:4px 8px}
+.gb{height:8px;background:var(--p2);margin-top:6px}.gb i{display:block;height:100%;transition:width .4s}
+.gd{font-size:14px;margin-top:4px}
+/* grafik rank */
+.chart{background:var(--p);border:1px solid var(--line);padding:10px;position:relative}
+.chart svg{width:100%;height:auto;display:block}
+.chart .tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--gold);padding:4px 8px;font-size:13px;white-space:nowrap;transform:translate(-50%,-120%);display:none}
+/* hero clickable */
+button.bar{width:100%;text-align:start;background:transparent;border:0;padding:4px;min-height:0;cursor:pointer;font-size:inherit}
+button.bar:hover,button.bar.on{background:var(--p2)}
+button.bar.on{outline:1px solid var(--gold)}
+.chip{display:inline-flex;align-items:center;gap:8px;background:var(--p2);border:1px solid var(--gold);padding:2px 4px 2px 10px;font-size:14px;margin-bottom:10px}
+.chip button{min-height:28px;padding:0 8px;border:0;background:transparent}
+.share{background:var(--gold);color:#1a1200;font-weight:600}
+#shImg{width:100%;max-height:62vh;object-fit:contain;background:#000}
+</style>
+<div id="fx" aria-hidden="true"></div>
 <main class="wrap">
 <section>
  <h2 class="lbl">Season ini</h2>
  <div class="line" id="stats"></div>
  <div class="form" id="form"></div>
  <div class="tilt" id="tilt"></div>
+ <div class="goal">
+  <div><label>Target hari ini <input id="gS" type="number" min="1" max="50" aria-label="Target bintang"> bintang</label><div class="gb"><i id="gSb"></i></div><div class="gd" id="gSt"></div></div>
+  <div><label>Maksimal <input id="gM" type="number" min="1" max="50" aria-label="Maksimal match"> match</label><div class="gb"><i id="gMb"></i></div><div class="gd" id="gMt"></div></div>
+ </div>
+ <div style="margin-top:12px"><button class="share" id="shBtn">📸 Buat kartu share</button></div>
+</section>
+<section>
+ <h2 class="lbl">Perjalanan rank</h2>
+ <div class="chart" id="chart"></div>
 </section>
 
 <style>
@@ -111,8 +158,8 @@ main{padding:24px 0 48px;display:grid;gap:28px}
 .bar .n{text-align:end;font:800 22px "Saira Condensed"}
 </style>
 <section class="two">
- <div><h2 class="lbl">Hero paling sering</h2><div id="heroS"></div></div>
- <div><h2 class="lbl">Role & posisi</h2><div id="roleS"></div></div>
+ <div><h2 class="lbl">Win rate per hero</h2><div class="mut" style="margin:-4px 0 10px;font-size:13px">Klik hero untuk lihat riwayat match-nya</div><div id="heroS"></div></div>
+ <div><h2 class="lbl">Role & posisi</h2><div id="roleS"></div><h2 class="lbl" style="margin-top:24px">Jam main terbaik</h2><div id="hourS"></div></div>
 </section>
 
 <style>
@@ -124,7 +171,8 @@ main{padding:24px 0 48px;display:grid;gap:28px}
 .m button{min-height:34px;padding:0 10px;background:transparent;border:0;color:var(--mut)}
 </style>
 <section>
- <h2 class="lbl">Riwayat match</h2>
+ <h2 class="lbl" id="histH">Riwayat match</h2>
+ <div id="hfC"></div>
  <div class="hist" id="hist"></div>
  <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button id="exp" style="background:transparent;font-size:14px">⬇ Backup data</button><label style="display:inline-flex;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:4px;font-size:14px;cursor:pointer;min-height:44px">⬆ Restore backup<input type="file" id="imp" accept=".json,application/json" hidden></label><button id="reset" style="background:transparent;font-size:14px;color:var(--mut)">Reset season</button></div>
  <div class="mut" style="margin-top:8px">Data cuma ada di browser ini. Backup sebelum ganti HP atau hapus cache.</div>
@@ -142,6 +190,11 @@ dialog::backdrop{background:#000b}
 .grid img{width:58px;height:58px;border-radius:3px}
 .rf label{display:grid;gap:4px;font-size:14px;color:var(--mut);margin-bottom:12px}
 </style>
+<dialog id="shdlg" style="width:min(460px,96vw)">
+ <h2 class="lbl">Kartu share</h2>
+ <img id="shImg" alt="Kartu ringkasan rank">
+ <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="share" id="shGo" style="flex:1">Bagikan</button><button id="shDl" style="flex:1">Download</button><button id="shX">Tutup</button></div>
+</dialog>
 <dialog id="dlg">
  <div style="display:flex;gap:8px"><input id="q" placeholder="Cari hero…" style="flex:1" aria-label="Cari hero"><button id="dx">Tutup</button></div>
  <div class="fl" id="rf"></div>
@@ -183,7 +236,12 @@ const ROLES={tank:"Tank",fighter:"Fighter",assassin:"Assassin",mage:"Mage",marks
 const mythName=s=>s>=100?"Mythical Immortal":s>=50?"Mythical Glory":s>=25?"Mythical Honor":"Mythic";
 const mythCol=s=>s>=100?"#ff4d5e":s>=50?"#ff9a3c":s>=25?"#e070ff":"#ff6b8b";
 let H=[],HM={},sel=null,mode=null,role="all",db=null;
-let S={matches:[],ban:[],pick:[],rk:{t:4,d:5,s:0,g:null}};
+let S={matches:[],ban:[],pick:[],rk:{t:4,d:5,s:0,g:null},goal:{s:3,m:8}},hf=null;
+// skor rank linear: total bintang dari Warrior I
+const BASE=[0];for(let i=0;i<6;i++)BASE.push(BASE[i]+T[i][1]*T[i][2]);
+function sc(r){if(!r)return 0;if(r.t===6)return BASE[6]+(typeof r.s==="number"?r.s:0);return BASE[r.t]+(T[r.t][1]-r.d)*T[r.t][2]+r.s}
+function rkName(r){if(r.t===6)return r.g!=null?"Mythic":mythName(r.s);return T[r.t][0]+" "+ROMAN[r.d]}
+function rkCol(r){return r.t===6?(r.g!=null?T[6][3]:mythCol(r.s)):T[r.t][3]}
 const img=n=>HM[n]?.i||"";
 const local={get(){try{return JSON.parse(localStorage.getItem("mlrank")||"null")}catch(e){return null}},set(v){try{localStorage.setItem("mlrank",JSON.stringify(v))}catch(e){}}};
 function load(o){
@@ -237,7 +295,7 @@ function save(){
  local.set(S);
  render();
 }
-function bars(arr,withImg){return arr.map(([k,v])=>{const p=Math.round(v.w/v.n*100);return`<div class="bar"${withImg?"":' style="grid-template-columns:minmax(0,1fr) 56px"'}>${withImg?`<img alt="" src="${img(k)}">`:""}<div><b>${esc(k)}</b> <span class="mut">${v.w}W ${v.n-v.w}L</span><div class="tr"><i style="width:${p}%;background:var(--${p>=50?"vic":"def"})"></i></div></div><div class="n" style="color:var(--${p>=50?"vic":"def"})">${p}%</div></div>`}).join("")}
+function bars(arr,withImg,click){return arr.map(([k,v])=>{const p=Math.round(v.w/v.n*100),tg=click?"button":"div";return`<${tg} class="bar${click&&hf===k?" on":""}"${click?` data-hf="${esc(k)}" aria-pressed="${hf===k}"`:""}${withImg?"":' style="grid-template-columns:minmax(0,1fr) 56px"'}>${withImg?`<img alt="" src="${img(k)}">`:""}<div><b>${esc(k)}</b> <span class="mut">${v.w}W ${v.n-v.w}L</span><div class="tr"><i style="width:${p}%;background:var(--${p>=50?"vic":"def"})"></i></div></div><div class="n" style="color:var(--${p>=50?"vic":"def"})">${p}%</div></${tg}>`}).join("")}
 function grp(f){const o={};for(const x of S.matches)for(const k of f(x)){(o[k]??={w:0,n:0});o[k].n++;if(x.r==="W")o[k].w++}return Object.entries(o).sort((a,b)=>b[1].n-a[1].n)}
 
 function render(){
@@ -253,18 +311,110 @@ function render(){
  else if(td.length>=8){t.style.display="block";t.innerHTML=`<b>${td.length} match hari ini.</b> Sesi panjang bikin fokus turun.`}
  else t.style.display="none";
  for(const k of["ban","pick"])$(k+"L").innerHTML=S[k].map((h,i)=>`<div class="sl" tabindex="0"><img alt="" src="${img(h)}"><span class="no">${i+1}</span><span class="nm">${esc(h)}</span><span class="tools"><button data-mv="${k},${i},-1" aria-label="Geser kiri">◀</button><button data-mv="${k},${i},1" aria-label="Geser kanan">▶</button><button data-rm="${k},${i}" aria-label="Hapus">✕</button></span></div>`).join("")+`<button class="sl empty" data-add="${k}" aria-label="Tambah hero">+</button>`;
- const hs=grp(x=>x.h?[x.h]:[]).slice(0,8);
- $("heroS").innerHTML=bars(hs,1)||'<div class="mut">Pilih hero saat mencatat match supaya ini terisi.</div>';
+ const hs=grp(x=>x.h?[x.h]:[]).slice(0,10);
+ $("heroS").innerHTML=bars(hs,1,1)||'<div class="mut">Pilih hero saat mencatat match supaya ini terisi.</div>';
  const ro=grp(x=>(HM[x.h]?.r||[]).map(r=>ROLES[r])),po=grp(x=>x.p?[x.p]:[]);
  $("roleS").innerHTML=(ro.length?bars(ro):"")+(po.length?'<div style="height:10px"></div>'+bars(po):"")||'<div class="mut">Belum ada data.</div>';
- $("hist").innerHTML=m.slice(-60).reverse().map(x=>{const d=new Date(x.t),c=x.r==="W"?"vic":"def";return`<div class="m"><i style="background:var(--${c})"></i>${x.h?`<img alt="" src="${img(x.h)}">`:'<span></span>'}<div><span class="r" style="color:var(--${c})">${x.r==="W"?"Victory":"Defeat"}</span>${x.mvp?' <b style="color:var(--gold)">MVP</b>':""} <span class="d">${esc(x.h||"")}${x.p?" · "+esc(x.p):""}${x.k?" · "+esc(x.k):""} · ${d.toLocaleDateString("id-ID",{day:"numeric",month:"short"})} ${d.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})}</span>${x.c?`<div class="d">${esc(x.c)}</div>`:""}</div><span><button data-ed="${x.t}" aria-label="Edit match">✎</button><button data-del="${x.t}" aria-label="Hapus match">✕</button></span></div>`}).join("")||'<div class="mut">Belum ada match.</div>';
+ renderGoal(td);renderChart();renderHours();
+ $("hfC").innerHTML=hf?`<span class="chip">${img(hf)?`<img alt="" src="${img(hf)}" style="width:22px;height:22px">`:""}${esc(hf)} · ${m.filter(x=>x.h===hf).length} match<button data-hfx="1" aria-label="Hapus filter">✕</button></span>`:"";
+ $("hist").innerHTML=(hf?m.filter(x=>x.h===hf):m).slice(-60).reverse().map(x=>{const d=new Date(x.t),c=x.r==="W"?"vic":"def";return`<div class="m"><i style="background:var(--${c})"></i>${x.h?`<img alt="" src="${img(x.h)}">`:'<span></span>'}<div><span class="r" style="color:var(--${c})">${x.r==="W"?"Victory":"Defeat"}</span>${x.mvp?' <b style="color:var(--gold)">MVP</b>':""} <span class="d">${esc(x.h||"")}${x.p?" · "+esc(x.p):""}${x.k?" · "+esc(x.k):""} · ${d.toLocaleDateString("id-ID",{day:"numeric",month:"short"})} ${d.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})}</span>${x.c?`<div class="d">${esc(x.c)}</div>`:""}</div><span><button data-ed="${x.t}" aria-label="Edit match">✎</button><button data-del="${x.t}" aria-label="Hapus match">✕</button></span></div>`}).join("")||'<div class="mut">Belum ada match.</div>';
 }
+
+function renderGoal(td){
+ const g=S.goal||(S.goal={s:3,m:8});
+ if(document.activeElement!==$("gS"))$("gS").value=g.s;if(document.activeElement!==$("gM"))$("gM").value=g.m;
+ const d=td.length&&td[0].prev?sc(S.rk)-sc(td[0].prev):0,ps=Math.max(0,Math.min(100,d/g.s*100)),pm=Math.min(100,td.length/g.m*100);
+ $("gSb").style.width=ps+"%";$("gSb").style.background=d>=g.s?"var(--gold)":"var(--vic)";
+ $("gSt").innerHTML=d>=g.s?`<b style="color:var(--gold)">Target tercapai (${d>0?"+":""}${d} ★).</b> Mantap, amankan dulu bintangnya.`:`${d>0?"+":""}${d} dari +${g.s} bintang`;
+ $("gMb").style.width=pm+"%";$("gMb").style.background=td.length>=g.m?"var(--def)":"var(--mut)";
+ $("gMt").innerHTML=td.length>=g.m?`<b style="color:var(--def)">Batas ${g.m} match tercapai.</b> Lanjut besok ya.`:`${td.length} dari ${g.m} match · sisa ${g.m-td.length}`;
+}
+for(const[id,k]of[["gS","s"],["gM","m"]])$(id).onchange=e=>{const v=Math.max(1,Math.min(50,Math.round(+e.target.value)||1));S.goal={...S.goal,[k]:v};save()};
+
+function renderChart(){
+ const m=S.matches.filter(x=>x.prev).slice(-100),el=$("chart");
+ if(m.length<2){el.innerHTML='<div class="mut">Grafik muncul setelah 2 match tercatat.</div>';return}
+ const pts=m.map(x=>({v:sc(x.prev),r:x.prev,x})).concat([{v:sc(S.rk),r:S.rk}]);
+ const W=Math.max(300,Math.round(el.clientWidth-22)),Hh=W<600?180:240,pl=8,pr=8,pt=14,pb=16,vs=pts.map(p=>p.v);let lo=Math.min(...vs)-2,hi=Math.max(...vs)+2;
+ const X=i=>pl+i*(W-pl-pr)/(pts.length-1),Y=v=>pt+(hi-v)*(Hh-pt-pb)/(hi-lo);
+ let g="";for(let t=0;t<=6;t++){const b=BASE[t];if(b>lo&&b<hi)g+=`<line x1="0" x2="${W}" y1="${Y(b)}" y2="${Y(b)}" stroke="${T[t][3]}" stroke-opacity=".35" stroke-dasharray="4 4"/><text x="${W-4}" y="${Y(b)-4}" text-anchor="end" fill="${T[t][3]}" font-size="11" font-family="Saira Condensed" font-weight="800">${T[t][0].toUpperCase()}</text>`}
+ const line=pts.map((p,i)=>`${X(i).toFixed(1)},${Y(p.v).toFixed(1)}`).join(" ");
+ const dots=pts.slice(1).map((p,i)=>{const x=m[i];return`<circle cx="${X(i+1)}" cy="${Y(p.v)}" r="3.5" fill="var(--${x.r==="W"?"vic":"def"})" data-i="${i}"/>`}).join("");
+ el.innerHTML=`<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Grafik rank ${m.length} match terakhir"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9a441" stop-opacity=".35"/><stop offset="1" stop-color="#d9a441" stop-opacity="0"/></linearGradient></defs>${g}<polygon points="${X(0)},${Hh-pb} ${line} ${X(pts.length-1)},${Hh-pb}" fill="url(#cg)"/><polyline points="${line}" fill="none" stroke="var(--gold)" stroke-width="2.5" stroke-linejoin="round"/>${dots}<circle cx="${X(pts.length-1)}" cy="${Y(pts.at(-1).v)}" r="6" fill="none" stroke="var(--gold)" stroke-width="2"/></svg><div class="tip" id="tip"></div><div class="mut" style="font-size:13px;margin-top:4px">${m.length} match terakhir · sekarang <b style="color:${rkCol(S.rk)}">${esc(rkName(S.rk))}</b></div>`;
+ const tip=$("tip"),svg=el.querySelector("svg");
+ svg.onpointermove=e=>{const b=svg.getBoundingClientRect(),i=Math.round(((e.clientX-b.left)/b.width*W-pl)/((W-pl-pr)/(pts.length-1)))-1;if(i<0||i>=m.length){tip.style.display="none";return}const x=m[i],after=pts[i+1].r;tip.style.display="block";tip.style.left=(X(i+1)/W*b.width+10)+"px";tip.style.top=(Y(pts[i+1].v)/Hh*b.height+10)+"px";tip.innerHTML=`<b style="color:var(--${x.r==="W"?"vic":"def"})">${x.r==="W"?"Victory":"Defeat"}</b>${x.h?" · "+esc(x.h):""} → ${esc(rkName(after))}`};
+ svg.onpointerleave=()=>tip.style.display="none";
+}
+
+let rzT;addEventListener("resize",()=>{clearTimeout(rzT);rzT=setTimeout(renderChart,150)});
+function renderHours(){
+ const o={};for(const x of S.matches){const h=new Date(x.t).getHours(),b=Math.floor(h/3)*3,k=String(b).padStart(2,"0")+".00–"+String((b+3)%24).padStart(2,"0")+".00";(o[k]??={w:0,n:0,b});o[k].n++;if(x.r==="W")o[k].w++}
+ const a=Object.entries(o).sort((p,q)=>p[1].b-q[1].b);
+ if(!a.length){$("hourS").innerHTML='<div class="mut">Belum ada data.</div>';return}
+ const ok=a.filter(([,v])=>v.n>=3).sort((p,q)=>q[1].w/q[1].n-p[1].w/p[1].n);
+ $("hourS").innerHTML=(ok.length?`<div style="margin-bottom:10px">Paling sering menang jam <b style="color:var(--gold)">${ok[0][0]}</b>${ok.length>1&&ok.at(-1)[1].w/ok.at(-1)[1].n<.5?`, hindari jam <b style="color:var(--def)">${ok.at(-1)[0]}</b>`:""}.</div>`:'<div class="mut" style="margin-bottom:10px;font-size:13px">Butuh minimal 3 match di satu rentang jam untuk rekomendasi.</div>')+bars(a);
+}
+
+// efek victory/defeat
+const RM=matchMedia("(prefers-reduced-motion: reduce)");
+function fx(res,a,b){
+ const f=$("fx");f.innerHTML="";const add=h=>{f.insertAdjacentHTML("beforeend",h)};
+ const da=sc(b)-sc(a);let ban=null;
+ if(b.t>a.t)ban=["PROMOTED",rkName(b),rkCol(b)];
+ else if(b.t<a.t)ban=["TURUN TIER",rkName(b),"var(--def)"];
+ else if(b.t<6&&b.d<a.d)ban=["NAIK DIVISI",rkName(b),rkCol(b)];
+ else if(b.t===6&&a.t===6&&b.g==null&&a.g==null&&mythName(b.s)!==mythName(a.s))ban=[b.s>a.s?"PROMOTED":"TURUN",mythName(b.s),mythCol(b.s)];
+ else if(a.g!=null&&a.g!=="done"&&b.g==="done")ban=["GRADING SELESAI","Mythic",T[6][3]];
+ add(`<div class="flash" style="background:radial-gradient(circle,${res==="W"?"rgba(63,169,255,.45)":"rgba(255,77,94,.5)"},transparent 70%)"></div>`);
+ if(ban)add(`<div class="bn"><small>${ban[0]}</small><b style="color:${ban[2]}">${esc(ban[1])}</b></div>`);
+ else if(da)add(`<div class="fly" style="color:${da>0?"var(--gold)":"var(--def)"}">${da>0?"+":"−"}${Math.abs(da)} ★</div>`);
+ else add(`<div class="fly" style="color:var(--${res==="W"?"vic":"def"})">${res==="W"?"VICTORY":"DEFEAT"}</div>`);
+ if(res==="W"&&!RM.matches){const r=$("bW").getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;for(let i=0;i<(ban?40:18);i++){const ang=Math.random()*6.28,d=80+Math.random()*(ban?320:160);add(`<i class="spk" style="left:${cx}px;top:${cy}px;--x:${Math.cos(ang)*d}px;--y:${Math.sin(ang)*d}px;animation-delay:${Math.random()*.15}s"></i>`)}}
+ const p=$("rankp");p.classList.remove("glow","shake");void p.offsetWidth;p.classList.add(res==="W"?"glow":"shake");
+ if(res==="L")$("top").classList.add("shake"),setTimeout(()=>$("top").classList.remove("shake"),500);
+ clearTimeout(fx.t);fx.t=setTimeout(()=>f.innerHTML="",2400);
+}
+
+// kartu share
+async function makeCard(){
+ await document.fonts.ready;
+ const c=document.createElement("canvas");c.width=1080;c.height=1350;const x=c.getContext("2d"),m=S.matches,n=m.length,w=m.filter(q=>q.r==="W").length,col=rkCol(S.rk);
+ const bg=x.createLinearGradient(0,0,0,1350);bg.addColorStop(0,"#1a1630");bg.addColorStop(.5,"#0b0e17");bg.addColorStop(1,"#070910");x.fillStyle=bg;x.fillRect(0,0,1080,1350);
+ const gl=x.createRadialGradient(540,380,0,540,380,520);gl.addColorStop(0,col+"55");gl.addColorStop(1,"transparent");x.fillStyle=gl;x.fillRect(0,0,1080,900);
+ const F=(sz,wt="800",it="")=>`${it} ${wt} ${sz}px "Saira Condensed", sans-serif`;
+ x.textAlign="center";x.fillStyle="#d9a441";x.font=F(34);x.fillText("SOLO RANK TRACKER · ML",540,90);
+ x.save();x.translate(540-130,150);x.scale(260/120,260/120);
+ const sh=new Path2D("M60 6 104 30v40c0 22-20 38-44 46C36 108 16 92 16 70V30z"),inn=new Path2D("M60 26 86 40v26c0 13-11 23-26 28-15-5-26-15-26-28V40z"),st=new Path2D("m60 42 6 13 14 1-11 9 4 14-13-8-13 8 4-14-11-9 14-1z");
+ const eg=x.createLinearGradient(0,0,0,120);eg.addColorStop(0,col);eg.addColorStop(1,"#0b0e17");x.fillStyle=eg;x.fill(sh);x.strokeStyle=col;x.lineWidth=3;x.stroke(sh);x.fillStyle="#0b0e17";x.fill(inn);x.fillStyle=col;x.fill(st);x.restore();
+ x.fillStyle=col;x.font=F(130,"800","italic");x.fillText(rkName(S.rk).toUpperCase(),540,560);
+ x.font=F(44,"600");x.fillStyle="#e9ecf3";
+ const r=S.rk;x.fillText(r.t===6?(r.g!=null?(r.g==="done"?"Grading selesai":`Grading ${r.g}/10`):`★ ${r.s}`):"★".repeat(r.s)+"☆".repeat(T[r.t][2]-r.s),540,630);
+ const wr=n?Math.round(w/n*100):0;
+ const box=(cx,val,lab,c2)=>{x.fillStyle="#121725";x.fillRect(cx-160,690,320,170);x.fillStyle=c2;x.font=F(96);x.fillText(val,cx,800);x.fillStyle="#8b93a8";x.font=F(30,"600");x.fillText(lab,cx,840)};
+ box(190,n?wr+"%":"–","WIN RATE",wr>=50?"#3fa9ff":"#ff4d5e");box(540,`${w}–${n-w}`,"W – L","#e9ecf3");
+ let best=0,cur=0;for(const q of m){cur=q.r==="W"?cur+1:0;best=Math.max(best,cur)}box(890,best+"W","BEST STREAK","#d9a441");
+ const top=grp(q=>q.h?[q.h]:[])[0];
+ if(top){const[h,v]=top;x.fillStyle="#121725";x.fillRect(80,900,920,190);
+  const im=img(h);if(im){const I=new Image();I.src=im;await I.decode().catch(()=>{});try{x.drawImage(I,110,925,140,140)}catch(e){}}
+  x.textAlign="left";x.fillStyle="#8b93a8";x.font=F(30,"600");x.fillText("HERO ANDALAN",280,965);x.fillStyle="#d9a441";x.font=F(74);x.fillText(h.toUpperCase(),280,1040);
+  x.textAlign="right";x.fillStyle=v.w/v.n>=.5?"#3fa9ff":"#ff4d5e";x.font=F(74);x.fillText(Math.round(v.w/v.n*100)+"%",970,1010);x.fillStyle="#8b93a8";x.font=F(30,"600");x.fillText(v.n+" match",970,1055);x.textAlign="center"}
+ const last=m.slice(-12);const bw=66,gap=8,sx=540-(last.length*(bw+gap)-gap)/2;
+ last.forEach((q,i)=>{x.fillStyle=q.r==="W"?"#3fa9ff":"#ff4d5e";x.fillRect(sx+i*(bw+gap),1130,bw,66);x.fillStyle="#fff";x.font=F(40);x.fillText(q.r,sx+i*(bw+gap)+bw/2,1178)});
+ x.fillStyle="#8b93a8";x.font=F(30,"600");x.fillText("kangkungmozzarella.github.io/ml-tracker",540,1290);
+ return new Promise(res=>c.toBlob(res,"image/png"));
+}
+let shBlob=null;
+$("shBtn").onclick=async()=>{$("shBtn").disabled=true;try{shBlob=await makeCard();$("shImg").src=URL.createObjectURL(shBlob);$("shdlg").showModal()}finally{$("shBtn").disabled=false}};
+const shFile=()=>new File([shBlob],"ml-rank.png",{type:"image/png"});
+const dl=()=>{const a=document.createElement("a");a.href=$("shImg").src;a.download="ml-rank.png";document.body.appendChild(a);a.click();a.remove()};
+$("shDl").onclick=dl;$("shX").onclick=()=>$("shdlg").close();
+$("shGo").onclick=async()=>{const f=shFile();if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],text:"Progress solo rank-ku 🔥 kangkungmozzarella.github.io/ml-tracker"})}catch(e){}}else dl()};
 
 function setSel(h){sel=h;$("heroBtn").classList.toggle("on",!!h);$("heroBtn").innerHTML=h?`<img alt="" src="${img(h)}"><span class="ht"><b>${esc(h)}</b><br><span class="mut">Hero match ini</span></span><span class="tag">Ganti</span>`:'<span class="ph">+</span><span class="ht"><b>Pilih hero</b><br><span class="mut">Hero yang kamu pakai di match ini</span></span><span class="tag">Pilih</span>'}
 function rec(r){
  S.matches.push({t:Date.now(),r,h:sel,p:$("pos").value,k:$("kda").value.trim(),c:$("note").value.trim(),mvp:$("mvp").checked,prev:S.rk});
- S.rk=r==="W"?win(S.rk):lose(S.rk);
- $("kda").value="";$("note").value="";$("mvp").checked=false;save();
+ const a=S.rk;S.rk=r==="W"?win(S.rk):lose(S.rk);
+ $("kda").value="";$("note").value="";$("mvp").checked=false;save();fx(r,a,S.rk);
  if(S.rk.g==="done")openRank();
 }
 $("bW").onclick=()=>rec("W");$("bL").onclick=()=>rec("L");
@@ -301,6 +451,8 @@ document.addEventListener("click",e=>{
  if(b.dataset.add)openDlg(b.dataset.add);
  if(b.dataset.h){const h=b.dataset.h;if(mode==="use")setSel(h);else if(mode==="edit"){eHero=h;drawEH()}else if(!S[mode].includes(h)){S[mode].push(h);save()}$("dlg").close()}
  if(b.dataset.role){role=b.dataset.role;drawGrid()}
+ if(b.dataset.hf!=null){hf=hf===b.dataset.hf?null:b.dataset.hf;render();if(hf)$("histH").scrollIntoView({behavior:RM.matches?"auto":"smooth"})}
+ if(b.dataset.hfx){hf=null;render()}
 });
 // recompute rank dari match ke-i
 function replay(i,start){if(!start)return;let r=start;for(let j=i;j<S.matches.length;j++){S.matches[j].prev=r;r=S.matches[j].r==="W"?win(r):lose(r)}S.rk=r}
@@ -320,7 +472,7 @@ function drawGrid(){
 $("q").oninput=drawGrid;
 
 $("exp").onclick=()=>{const b=new Blob([JSON.stringify(S)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="ml-tracker-backup-"+new Date().toLocaleDateString("en-CA")+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
-$("imp").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const o=JSON.parse(t);if(!Array.isArray(o.matches))throw 0;S={matches:[],ban:[],pick:[],rk:{t:4,d:5,s:0,g:null}};load(o);save();$("sync").textContent="Backup dipulihkan ✓"}).catch(()=>$("sync").textContent="File backup tidak valid");e.target.value=""};
+$("imp").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const o=JSON.parse(t);if(!Array.isArray(o.matches))throw 0;S={matches:[],ban:[],pick:[],rk:{t:4,d:5,s:0,g:null},goal:{s:3,m:8}};load(o);save();$("sync").textContent="Backup dipulihkan ✓"}).catch(()=>$("sync").textContent="File backup tidak valid");e.target.value=""};
 setSel(null);
 fetch("heroes.json").then(r=>r.json()).then(d=>{H=d.sort((a,b)=>a.n.localeCompare(b.n));for(const h of H)HM[h.n]=h;render();setSel(sel)}).catch(()=>{});
 const L=local.get();// data pribadi tiap orang

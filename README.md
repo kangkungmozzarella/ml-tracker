@@ -13,6 +13,12 @@ Pencatat solo ranked Mobile Legends bergaya layar draft.
 - Prioritas ban dan pick dengan potret hero, bisa diurutkan
 - Statistik per hero dan riwayat match yang bisa diedit atau dihapus
 - Tombol batalkan untuk match terakhir
+- Animasi Victory/Defeat, termasuk banner saat naik divisi atau tier
+- Grafik perjalanan rank sepanjang season
+- Win rate per hero, klik untuk filter riwayat match
+- Target sesi harian (bintang dan batas match)
+- Statistik jam main terbaik
+- Kartu share untuk Threads/IG Story
 
 ## Data
 
