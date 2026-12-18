@@ -8,6 +8,7 @@ Pencatat solo ranked Mobile Legends bergaya layar draft.
 
 - Tombol **Victory / Defeat** sekali tap, lengkap dengan hero, posisi, KDA, MVP, dan catatan singkat
 - Rank dengan divisi dan bintang, termasuk Mythic grading 10 match
+- Ceklis bintang bonus (Victory, sampai Legend) dan star protection (Defeat)
 - Statistik season: win rate, W-L, streak, dan hasil hari ini
 - Peringatan saat kalah beruntun atau sesi main terlalu panjang
 - Prioritas ban dan pick dengan potret hero, bisa diurutkan
