@@ -568,7 +568,7 @@ function renderRecent(){
 function pickHero(h){setSel(h);if(!$("pos").value){for(let i=S.matches.length-1;i>=0;i--)if(S.matches[i].h===h&&S.matches[i].p){$("pos").value=S.matches[i].p;break}}}
 // ---- season recap ----
 let RC=[],rci=0;
-function buildRecap(m=S.matches,RK=RK,title="Season ini"){
+function buildRecap(m=S.matches,RK=S.rk,title="Season ini"){
  const n=m.length;if(!n)return[];
  const w=m.filter(x=>x.r==="W").length,wr=Math.round(w/n*100),out=[];
  const days=new Set(m.map(x=>new Date(x.t).toDateString())).size;
