@@ -59,6 +59,21 @@ button{cursor:pointer;font-weight:600}:focus-visible{outline:2px solid var(--gol
 .tgb:has(:checked){border-color:var(--vic);background:#3fa9ff22}
 .tgp:has(:checked){border-color:var(--def);background:#ff4d5e22}
 .tg:focus-within{outline:2px solid var(--gold);outline-offset:1px}
+.mode{display:flex;border:1px solid var(--line);border-radius:4px;overflow:hidden;flex:1 1 100%}
+.mode label{flex:1;cursor:pointer}
+.mode input{position:absolute;opacity:0;pointer-events:none}
+.mode span{display:block;text-align:center;padding:8px;font-weight:600;color:var(--mut);background:var(--p2)}
+.mode input:checked+span{background:var(--gold);color:#1a1200}
+.mode input:focus-visible+span{outline:2px solid var(--ink);outline-offset:-3px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;flex:1 1 100%}
+.tags button,.etags button{min-height:32px;padding:2px 10px;font-size:13px;border-radius:16px;background:var(--p2)}
+.tags button[aria-pressed=true],.etags button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tags .w,.etags .w{border-color:#3fa9ff66}.tags .l,.etags .l{border-color:#ff4d5e66}
+.pred{margin-top:10px;font-size:14px;color:var(--ink);background:#0007;border-left:3px solid var(--tc,var(--gold));padding:6px 10px;max-width:34ch}
+.sea{display:grid;gap:8px}
+.sea>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--p);border:1px solid var(--line);padding:10px 12px}
+.sea b.t{font:800 22px "Saira Condensed";text-transform:uppercase}
+.sea .act{display:flex;gap:6px}.sea .act button{min-height:36px;padding:2px 10px;font-size:14px}
 .bdg{font:800 13px "Saira Condensed";padding:1px 6px;border-radius:3px;margin-inline-start:4px;vertical-align:2px}
 </style>
 <section class="hero" id="top">
@@ -72,6 +87,11 @@ button{cursor:pointer;font-weight:600}:focus-visible{outline:2px solid var(--gol
    <label class="mut" style="display:flex;align-items:center;gap:8px;flex:0 0 auto"><input type="checkbox" id="mvp" style="min-height:auto;width:20px;height:20px"> MVP</label>
   </div>
   <input id="note" placeholder="Catatan singkat (draft, tim, kenapa kalah…)" aria-label="Catatan">
+  <div class="mode" role="radiogroup" aria-label="Mode main">
+   <label><input type="radio" name="md" value="" checked><span>👤 Solo</span></label>
+   <label><input type="radio" name="md" value="mabar"><span>👥 Mabar</span></label>
+  </div>
+  <div class="tags" id="tags" aria-label="Alasan menang/kalah (opsional)"></div>
   <div class="tgs">
    <label class="tg tgb" id="tgB"><input type="checkbox" id="bonus"><span>⭐ +1 bintang bonus<small>dihitung saat Victory</small></span></label>
    <label class="tg tgp"><input type="checkbox" id="prot"><span>🛡 Star protection<small>dihitung saat Defeat</small></span></label>
@@ -217,6 +237,10 @@ button.bar.on{outline:1px solid var(--gold)}
 .bar .n{text-align:end;font:800 22px "Saira Condensed"}
 </style>
 <section class="two">
+ <div><h2 class="lbl" style="color:var(--def)">Kenapa kalah</h2><div id="whyL"></div></div>
+ <div><h2 class="lbl" style="color:var(--vic)">Kenapa menang</h2><div id="whyW"></div></div>
+</section>
+<section class="two">
  <div><h2 class="lbl">Win rate per hero</h2><div class="mut" style="margin:-4px 0 10px;font-size:13px">Klik hero untuk lihat riwayat match-nya</div><div id="heroS"></div></div>
  <div><h2 class="lbl">Role & posisi</h2><div id="roleS"></div><h2 class="lbl" style="margin-top:24px">Jam main terbaik</h2><div id="hourS"></div></div>
 </section>
@@ -233,8 +257,12 @@ button.bar.on{outline:1px solid var(--gold)}
  <h2 class="lbl" id="histH">Riwayat match</h2>
  <div id="hfC"></div>
  <div class="hist" id="hist"></div>
- <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button id="exp" style="background:transparent;font-size:14px">⬇ Backup data</button><label style="display:inline-flex;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:4px;font-size:14px;cursor:pointer;min-height:44px">⬆ Restore backup<input type="file" id="imp" accept=".json,application/json" hidden></label><button id="inst" style="font-size:14px">📲 Install aplikasi</button><button id="reset" style="background:transparent;font-size:14px;color:var(--mut)">Reset season</button></div>
+ <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button id="exp" style="background:transparent;font-size:14px">⬇ Backup data</button><label style="display:inline-flex;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:4px;font-size:14px;cursor:pointer;min-height:44px">⬆ Restore backup<input type="file" id="imp" accept=".json,application/json" hidden></label><button id="inst" style="font-size:14px">📲 Install aplikasi</button><button id="reset" style="background:transparent;font-size:14px;color:var(--mut)">🏁 Tutup season</button></div>
  <div class="mut" style="margin-top:8px">Data cuma ada di browser ini. Backup sebelum ganti HP atau hapus cache.</div>
+</section>
+<section id="seaSec">
+ <h2 class="lbl">Arsip season</h2>
+ <div class="sea" id="seaL"></div>
 </section>
 </main>
 <footer class="ft">© <span id="yr">2026</span> <a href="https://github.com/kangkungmozzarella" target="_blank" rel="noopener">kangkungmozzarella</a> · Fan-made, tidak berafiliasi dengan Moonton</footer>
@@ -259,6 +287,12 @@ dialog::backdrop{background:#000b}
  <div class="rcs" id="rcS"></div>
  <div class="rcnav"><button id="rcPrev" aria-label="Sebelumnya">‹</button><button class="share" id="rcShare">Bagikan slide ini</button><button id="rcNext" aria-label="Berikutnya">›</button><button id="rcX" aria-label="Tutup">✕</button></div>
 </dialog>
+<dialog id="csdlg" style="width:min(420px,96vw)">
+ <h2 class="lbl">Tutup season</h2>
+ <p style="margin:0 0 10px">Semua match sekarang dipindah ke arsip dan tetap bisa dibuka lagi. Setelah itu kamu mulai season baru dari nol.</p>
+ <label class="mut" style="display:grid;gap:4px">Nama season<input id="csN"></label>
+ <div class="f" style="margin-top:14px"><button id="csX" style="background:transparent">Batal</button><button id="csOk" style="background:var(--gold);color:#1a1200">Tutup & mulai season baru</button></div>
+</dialog>
 <dialog id="dlg">
  <div style="display:flex;gap:8px"><input id="q" placeholder="Cari hero…" style="flex:1" aria-label="Cari hero"><button id="dx">Tutup</button></div>
  <div class="fl" id="rf"></div>
@@ -273,6 +307,8 @@ dialog::backdrop{background:#000b}
   <label>KDA<input id="eK" placeholder="8/2/10"></label>
   <label>Catatan<input id="eC"></label>
   <label><span style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="eM" style="min-height:auto;width:20px;height:20px"> MVP</span></label>
+  <label>Mode<select id="eMd"><option value="">Solo</option><option value="mabar">Mabar</option></select></label>
+  <div><div class="mut" style="font-size:14px;margin-bottom:4px">Alasan</div><div class="etags tags" id="eTags"></div></div>
   <label><span style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="eB" style="min-height:auto;width:20px;height:20px"> ⭐ +1 bintang bonus (Victory, sampai Legend)</span></label>
   <label><span style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="eSP" style="min-height:auto;width:20px;height:20px"> 🛡 Star protection (Defeat)</span></label>
  </div>
@@ -302,7 +338,9 @@ const ROLES={tank:"Tank",fighter:"Fighter",assassin:"Assassin",mage:"Mage",marks
 const mythName=s=>s>=100?"Mythical Immortal":s>=50?"Mythical Glory":s>=25?"Mythical Honor":"Mythic";
 const mythCol=s=>s>=100?"#ff4d5e":s>=50?"#ff9a3c":s>=25?"#e070ff":"#ff6b8b";
 let H=[],HM={},sel=null,mode=null,role="all",db=null;
-let S={matches:[],ban:[],pick:[],rk:{t:4,d:5,s:0,g:null},goal:{s:3,m:8}},hf=null;
+let S={matches:[],ban:[],pick:[],rk:{t:4,d:5,s:0,g:null},goal:{s:3,m:8},seasons:[]},hf=null;
+const TAGS=[["Draft kalah","l"],["Tim feed","l"],["AFK / DC","l"],["Aku misplay","l"],["Kalah late game","l"],["Carry","w"],["Comeback","w"],["Draft menang","w"],["Teamwork rapi","w"]];
+let curTags=[];
 // skor rank linear: total bintang dari Warrior I
 const BASE=[0];for(let i=0;i<6;i++)BASE.push(BASE[i]+T[i][1]*T[i][2]);
 function sc(r){if(!r)return 0;if(r.t===6)return BASE[6]+(typeof r.s==="number"?r.s:0);return BASE[r.t]+(T[r.t][1]-r.d)*T[r.t][2]+r.s}
@@ -350,16 +388,28 @@ const bonusOn=x=>!!(x.b&&x.r==="W"&&x.prev&&x.prev.t<6&&win(x.prev).t<6);
 function emblem(col){return`<svg class="emb" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="eg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}"/><stop offset="1" stop-color="#0b0e17"/></linearGradient></defs><path d="M60 6 104 30v40c0 22-20 38-44 46C36 108 16 92 16 70V30z" fill="url(#eg)" stroke="${col}" stroke-width="3"/><path d="M60 26 86 40v26c0 13-11 23-26 28-15-5-26-15-26-28V40z" fill="#0b0e17" stroke="${col}" stroke-width="2" opacity=".85"/><path d="m60 42 6 13 14 1-11 9 4 14-13-8-13 8 4-14-11-9 14-1z" fill="${col}"/></svg>`}
 const star=on=>`<svg viewBox="0 0 24 24"><path d="m12 2 3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z" fill="${on?"var(--gold)":"none"}" stroke="var(--gold)" stroke-width="1.5"/></svg>`;
 
+// prediksi match tersisa dari 20 match terakhir (bonus & protection ikut dihitung)
+function predict(need,label){
+ const r=S.rk;if(need==null){need=BASE[6]-sc(r);label="Mythic"}
+ if(need<=0)return"";
+ const m=S.matches.slice(-20);if(m.length<5)return`<div class="pred">Catat minimal 5 match untuk prediksi ke ${label}.</div>`;
+ let gain=0;for(const x of m)gain+=x.r==="W"?(bonusOn(x)?2:1):(x.sp?0:-1);
+ const per=gain/m.length,wr=Math.round(m.filter(x=>x.r==="W").length/m.length*100);
+ if(per<=0.02)return`<div class="pred" style="--tc:var(--def)">Dengan WR ${wr}% (20 match terakhir) bintangmu belum naik. Butuh WR di atas 50% untuk tembus ${label}.</div>`;
+ const n=Math.ceil(need/per);
+ if(n>150){const t=Math.ceil(need/0.2);return`<div class="pred" style="--tc:var(--gold)">WR ${wr}% bikin naiknya lambat (150+ match ke ${label}). Kalau WR 60%, cukup ± <b>${t} match</b> untuk ${need} bintang.</div>`}
+ return`<div class="pred">± <b>${n} match</b> lagi ke ${label} · ${need} bintang, WR ${wr}% di 20 match terakhir</div>`;
+}
 function renderRank(){
  const my=S.rk.t===6;$("tgB").style.display=my?"none":"";if(my)$("bonus").checked=false;
  const r=S.rk,p=$("rankp");let name,col,body;
  if(r.t===6){
   if(r.g!=null&&r.g!=="done"){name="Mythic";col=T[6][3];body=`<div class="mut" style="margin-top:8px">Mythic grading · match ${r.g}/10</div><div class="gr"><i style="width:${r.g*10}%"></i></div><div class="mut" style="margin-top:6px">Setelah 10 match, isi bintang hasil grading.</div>`}
   else if(r.g==="done"){name="Mythic";col=T[6][3];body=`<div class="mut" style="margin-top:8px">Grading selesai.</div><button id="gDone" style="margin-top:8px;background:var(--gold);color:#1a1200;min-height:38px">Isi bintang hasil grading</button>`}
-  else{name=mythName(r.s);col=mythCol(r.s);const nx=r.s<25?25:r.s<50?50:r.s<100?100:null;body=`<div class="c" style="font-size:30px;font-weight:800;margin-top:6px">★ ${r.s}</div><div class="mut">${nx?`${nx-r.s} bintang lagi ke ${mythName(nx)}`:"Puncak tertinggi"}</div>`}
+  else{name=mythName(r.s);col=mythCol(r.s);const nx=r.s<25?25:r.s<50?50:r.s<100?100:null;body=`<div class="c" style="font-size:30px;font-weight:800;margin-top:6px">★ ${r.s}</div><div class="mut">${nx?`${nx-r.s} bintang lagi ke ${mythName(nx)}`:"Puncak tertinggi"}</div>${nx?predict(nx-r.s,mythName(nx)):""}`}
  }else{
   const[n,,max,c]=T[r.t];name=`${n} ${ROMAN[r.d]}`;col=c;
-  body=`<div class="pips">${Array.from({length:max},(_,i)=>star(i<r.s)).join("")}</div><div class="mut">${r.s}/${max} bintang</div>`;
+  body=`<div class="pips">${Array.from({length:max},(_,i)=>star(i<r.s)).join("")}</div><div class="mut">${r.s}/${max} bintang</div>${predict()}`;
  }
  p.style.setProperty("--tc",col);
  p.innerHTML=`${emblem(col)}<div><div class="mut c" style="font-size:14px">Rank sekarang</div><h1 class="rn c">${esc(name)}</h1>${body}</div><button class="edit" id="rEdit">Ubah rank</button>`;
@@ -371,7 +421,7 @@ function save(){
  render();
 }
 function bars(arr,withImg,click){return arr.map(([k,v])=>{const p=Math.round(v.w/v.n*100),tg=click?"button":"div";return`<${tg} class="bar${click&&hf===k?" on":""}"${click?` data-hf="${esc(k)}" aria-pressed="${hf===k}"`:""}${withImg?"":' style="grid-template-columns:minmax(0,1fr) 56px"'}>${withImg?`<img alt="" src="${img(k)}">`:""}<div><b>${esc(k)}</b> <span class="mut">${v.w}W ${v.n-v.w}L</span><div class="tr"><i style="width:${p}%;background:var(--${p>=50?"vic":"def"})"></i></div></div><div class="n" style="color:var(--${p>=50?"vic":"def"})">${p}%</div></${tg}>`}).join("")}
-function grp(f){const o={};for(const x of S.matches)for(const k of f(x)){(o[k]??={w:0,n:0});o[k].n++;if(x.r==="W")o[k].w++}return Object.entries(o).sort((a,b)=>b[1].n-a[1].n)}
+function grp(f,arr=S.matches){const o={};for(const x of arr)for(const k of f(x)){(o[k]??={w:0,n:0});o[k].n++;if(x.r==="W")o[k].w++}return Object.entries(o).sort((a,b)=>b[1].n-a[1].n)}
 
 function render(){
  renderRank();
@@ -379,7 +429,7 @@ function render(){
  let st=0,typ="";for(let i=m.length-1;i>=0;i--){if(!typ)typ=m[i].r;if(m[i].r===typ)st++;else break}
  const today=new Date().toDateString(),td=m.filter(x=>new Date(x.t).toDateString()===today),tw=td.filter(x=>x.r==="W").length;
  const wr=n?Math.round(w/n*100):0;
- $("stats").innerHTML=`<div><b style="color:var(--${n?wr>=50?"vic":"def":"ink"})">${n?wr+"%":"–"}</b><span>win rate</span></div><div><b>${w}–${n-w}</b><span>W–L · ${n} match</span></div><div><b style="color:var(--${typ==="W"?"vic":"def"})">${st?st+(typ==="W"?"W":"L"):"–"}</b><span>streak</span></div><div><b style="color:var(--gold)">${tw}–${td.length-tw}</b><span>hari ini</span></div>`;
+ $("stats").innerHTML=`<div><b style="color:var(--${n?wr>=50?"vic":"def":"ink"})">${n?wr+"%":"–"}</b><span>win rate</span></div><div><b>${w}–${n-w}</b><span>W–L · ${n} match</span></div><div><b style="color:var(--${typ==="W"?"vic":"def"})">${st?st+(typ==="W"?"W":"L"):"–"}</b><span>streak</span></div><div><b style="color:var(--gold)">${tw}–${td.length-tw}</b><span>hari ini</span></div>${(()=>{const mb=m.filter(x=>x.m==="mabar");if(!mb.length)return"";const so=m.filter(x=>x.m!=="mabar"),f=a=>a.length?Math.round(a.filter(x=>x.r==="W").length/a.length*100)+"%":"–";return`<div><b>${f(so)}</b><span>solo · ${so.length}</span></div><div><b>${f(mb)}</b><span>mabar · ${mb.length}</span></div>`})()}`;
  $("form").innerHTML=m.slice(-20).reverse().map(x=>`<i style="background:var(--${x.r==="W"?"vic":"def"})">${x.r}</i>`).join("")||'<span class="mut">Belum ada match. Tekan Victory atau Defeat setelah main.</span>';
  const t=$("tilt");
  if(typ==="L"&&st>=2){t.style.display="block";t.innerHTML=`<b>Kalah ${st}x beruntun.</b> ${st>=3?"Udahan dulu, istirahat 15–30 menit.":"Cek lagi draft dan hero pick sebelum lanjut."}`}
@@ -390,9 +440,9 @@ function render(){
  $("heroS").innerHTML=bars(hs,1,1)||'<div class="mut">Pilih hero saat mencatat match supaya ini terisi.</div>';
  const ro=grp(x=>(HM[x.h]?.r||[]).map(r=>ROLES[r])),po=grp(x=>x.p?[x.p]:[]);
  $("roleS").innerHTML=(ro.length?bars(ro):"")+(po.length?'<div style="height:10px"></div>'+bars(po):"")||'<div class="mut">Belum ada data.</div>';
- renderGoal(td);renderChart();renderHours();renderKDA();renderRecent();
+ renderGoal(td);renderChart();renderHours();renderKDA();renderRecent();renderWhy();renderSeasons();
  $("hfC").innerHTML=hf?`<span class="chip">${img(hf)?`<img alt="" src="${img(hf)}" style="width:22px;height:22px">`:""}${esc(hf)} · ${m.filter(x=>x.h===hf).length} match<button data-hfx="1" aria-label="Hapus filter">✕</button></span>`:"";
- $("hist").innerHTML=(hf?m.filter(x=>x.h===hf):m).slice(-60).reverse().map(x=>{const d=new Date(x.t),c=x.r==="W"?"vic":"def";return`<div class="m"><i style="background:var(--${c})"></i>${x.h?`<img alt="" src="${img(x.h)}">`:'<span></span>'}<div><span class="r" style="color:var(--${c})">${x.r==="W"?"Victory":"Defeat"}</span>${x.mvp?' <b style="color:var(--gold)">MVP</b>':""}${bonusOn(x)?'<span class="bdg" style="background:#3fa9ff33;color:var(--vic)">+2 ★</span>':""}${x.sp?'<span class="bdg" style="background:#ff4d5e33;color:var(--def)">🛡 PROTECTED</span>':""} <span class="d">${esc(x.h||"")}${x.p?" · "+esc(x.p):""}${x.k?" · "+esc(x.k):""} · ${d.toLocaleDateString("id-ID",{day:"numeric",month:"short"})} ${d.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})}</span>${x.c?`<div class="d">${esc(x.c)}</div>`:""}</div><span><button data-ed="${x.t}" aria-label="Edit match">✎</button><button data-del="${x.t}" aria-label="Hapus match">✕</button></span></div>`}).join("")||'<div class="mut">Belum ada match.</div>';
+ $("hist").innerHTML=(hf?m.filter(x=>x.h===hf):m).slice(-60).reverse().map(x=>{const d=new Date(x.t),c=x.r==="W"?"vic":"def";return`<div class="m"><i style="background:var(--${c})"></i>${x.h?`<img alt="" src="${img(x.h)}">`:'<span></span>'}<div><span class="r" style="color:var(--${c})">${x.r==="W"?"Victory":"Defeat"}</span>${x.mvp?' <b style="color:var(--gold)">MVP</b>':""}${bonusOn(x)?'<span class="bdg" style="background:#3fa9ff33;color:var(--vic)">+2 ★</span>':""}${x.sp?'<span class="bdg" style="background:#ff4d5e33;color:var(--def)">🛡 PROTECTED</span>':""}${x.m==="mabar"?'<span class="bdg" style="background:#d9a44133;color:var(--gold)">👥 MABAR</span>':""}${x.tg?.length?`<span class="d"> · ${x.tg.map(esc).join(", ")}</span>`:""} <span class="d">${esc(x.h||"")}${x.p?" · "+esc(x.p):""}${x.k?" · "+esc(x.k):""} · ${d.toLocaleDateString("id-ID",{day:"numeric",month:"short"})} ${d.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})}</span>${x.c?`<div class="d">${esc(x.c)}</div>`:""}</div><span><button data-ed="${x.t}" aria-label="Edit match">✎</button><button data-del="${x.t}" aria-label="Hapus match">✕</button></span></div>`}).join("")||'<div class="mut">Belum ada match.</div>';
 }
 
 function renderGoal(td){
@@ -518,14 +568,14 @@ function renderRecent(){
 function pickHero(h){setSel(h);if(!$("pos").value){for(let i=S.matches.length-1;i>=0;i--)if(S.matches[i].h===h&&S.matches[i].p){$("pos").value=S.matches[i].p;break}}}
 // ---- season recap ----
 let RC=[],rci=0;
-function buildRecap(){
- const m=S.matches,n=m.length;if(!n)return[];
+function buildRecap(m=S.matches,RK=RK,title="Season ini"){
+ const n=m.length;if(!n)return[];
  const w=m.filter(x=>x.r==="W").length,wr=Math.round(w/n*100),out=[];
  const days=new Set(m.map(x=>new Date(x.t).toDateString())).size;
- out.push({k:"Season ini kamu main",v:n+" match",s:`${w} menang, ${n-w} kalah dalam ${days} hari. Win rate ${wr}%.`,c:wr>=50?"#3fa9ff":"#ff4d5e"});
- let top=S.rk;for(const x of m)if(x.prev&&sc(x.prev)>sc(top))top=x.prev;
- out.push({k:"Rank tertinggi",v:rkName(top),s:sc(top)<=sc(S.rk)?"Dan kamu masih di puncaknya sekarang.":rkName(top)===rkName(S.rk)?`Sempat ${top.s} bintang, sekarang ${S.rk.s}. Tinggal ${top.s-S.rk.s} lagi.`:`Sekarang di ${rkName(S.rk)}. Ayo balik ke sana.`,c:rkCol(top),emb:1});
- const hs=grp(x=>x.h?[x.h]:[]);
+ out.push({k:title+" kamu main",v:n+" match",s:`${w} menang, ${n-w} kalah dalam ${days} hari. Win rate ${wr}%.`,c:wr>=50?"#3fa9ff":"#ff4d5e"});
+ let top=RK;for(const x of m)if(x.prev&&sc(x.prev)>sc(top))top=x.prev;
+ out.push({k:"Rank tertinggi",v:rkName(top),s:sc(top)<=sc(RK)?"Dan kamu masih di puncaknya sekarang.":rkName(top)===rkName(RK)?`Sempat ${top.s} bintang, sekarang ${RK.s}. Tinggal ${top.s-RK.s} lagi.`:`Sekarang di ${rkName(RK)}. Ayo balik ke sana.`,c:rkCol(top),emb:1});
+ const hs=grp(x=>x.h?[x.h]:[],m);
  if(hs.length){const[h,v]=hs[0];out.push({k:"Hero andalan",v:h,s:`${v.n} match, win rate ${Math.round(v.w/v.n*100)}%.${hs.length>1?` Total ${hs.length} hero berbeda kamu pakai.`:""}`,c:"#d9a441",img:h});
   const bw=hs.filter(([,v])=>v.n>=2).sort((a,b)=>b[1].w/b[1].n-a[1].w/a[1].n||b[1].n-a[1].n)[0];
   if(bw&&bw[0]!==h)out.push({k:"Paling hoki pakai",v:bw[0],s:`Win rate ${Math.round(bw[1].w/bw[1].n*100)}% dari ${bw[1].n} match.`,c:"#3fa9ff",img:bw[0]})}
@@ -534,11 +584,11 @@ function buildRecap(){
   const mk=km.reduce((a,o)=>o.q.k>a.q.k?o:a);if(mk!==b)out.push({k:"Kill terbanyak",v:mk.q.k+" kill",s:`${mk.x.h||""} dalam satu match. Savage mode.`,c:"#ff4d5e",img:mk.x.h||null})}
  let bs=0,cur=0;for(const x of m){cur=x.r==="W"?cur+1:0;bs=Math.max(bs,cur)}
  if(bs>=2)out.push({k:"Win streak terpanjang",v:bs+" W",s:"Menang beruntun tanpa putus.",c:"#3fa9ff"});
- const po=grp(x=>x.p?[x.p]:[]);if(po.length){const[p,v]=po[0];out.push({k:"Posisi favorit",v:p,s:`${v.n} match, win rate ${Math.round(v.w/v.n*100)}%.`,c:"#3fd0c9"})}
+ const po=grp(x=>x.p?[x.p]:[],m);if(po.length){const[p,v]=po[0];out.push({k:"Posisi favorit",v:p,s:`${v.n} match, win rate ${Math.round(v.w/v.n*100)}%.`,c:"#3fd0c9"})}
  const ho={};for(const x of m){const b=Math.floor(new Date(x.t).getHours()/3)*3;(ho[b]??={w:0,n:0}).n++;if(x.r==="W")ho[b].w++}
  const hb=Object.entries(ho).filter(([,v])=>v.n>=3).sort((a,b)=>b[1].w/b[1].n-a[1].w/a[1].n)[0];
  if(hb){const b=+hb[0];out.push({k:"Jam paling hoki",v:`${String(b).padStart(2,"0")}–${String((b+3)%24).padStart(2,"0")}`,s:`Win rate ${Math.round(hb[1].w/hb[1].n*100)}% di jam ini.`,c:"#c06bff"})}
- out.push({k:"Season recap",v:`${wr}% WR`,s:`${n} match · ${rkName(top)} · ${hs[0]?.[0]||""}`.replace(/ · $/,""),c:rkCol(top),fin:1});
+ out.push({k:title+" recap",v:`${wr}% WR`,s:`${n} match · ${rkName(top)} · ${hs[0]?.[0]||""}`.replace(/ · $/,""),c:rkCol(top),fin:1});
  return out;
 }
 function drawRC(){
@@ -547,6 +597,7 @@ function drawRC(){
  $("rcS").innerHTML=`<div>${d.img&&img(d.img)?`<img alt="" src="${img(d.img)}">`:""}${d.emb?emblem(d.c).replace('class="emb"','class="emb" style="width:130px;height:130px;margin:0 auto 6px;display:block"'):""}<div class="k">${esc(d.k)}</div><div class="v" style="color:${d.c}">${esc(d.v)}</div><div class="s">${esc(d.s)}</div>${d.fin?'<div class="mut" style="margin-top:18px;font-size:13px">kangkungmozzarella.github.io/ml-tracker</div>':""}</div>`;
  $("rcPrev").disabled=rci===0;$("rcNext").disabled=rci===RC.length-1;
 }
+function openRecap(a){RC=a;rci=0;drawRC();$("rcdlg").showModal()}
 $("rcBtn").onclick=()=>{RC=buildRecap();if(!RC.length){$("rcBtn").textContent="Catat match dulu ya";setTimeout(()=>$("rcBtn").textContent="🏆 Season Recap",2000);return}rci=0;drawRC();$("rcdlg").showModal()};
 const rcGo=d=>{const j=rci+d;if(j<0||j>=RC.length)return;rci=j;drawRC()};
 $("rcPrev").onclick=()=>rcGo(-1);$("rcNext").onclick=()=>rcGo(1);$("rcX").onclick=()=>$("rcdlg").close();
@@ -569,11 +620,30 @@ async function rcCanvas(){
 }
 $("rcShare").onclick=async()=>{const b=await rcCanvas(),f=new File([b],`ml-recap-${rci+1}.png`,{type:"image/png"});if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],text:"Season recap solo rank-ku 🏆 kangkungmozzarella.github.io/ml-tracker"})}catch(e){}}else{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}};
 
+function drawTags(el="tags",arr=curTags){$(el).innerHTML=TAGS.map(([t,k])=>`<button type="button" class="${k}" data-tag="${esc(t)}" data-tl="${el}" aria-pressed="${arr.includes(t)}">${esc(t)}</button>`).join("")}
+let eTagsArr=[];
+function renderWhy(){
+ for(const[r,id]of[["L","whyL"],["W","whyW"]]){
+  const a=S.matches.filter(x=>x.r===r),tg=a.filter(x=>x.tg?.length),c={};for(const x of tg)for(const t of x.tg)c[t]=(c[t]||0)+1;
+  const e=Object.entries(c).sort((p,q)=>q[1]-p[1]);
+  $(id).innerHTML=e.length?e.map(([t,n])=>{const p=Math.round(n/tg.length*100);return`<div class="bar" style="grid-template-columns:minmax(0,1fr) 56px"><div><b>${esc(t)}</b> <span class="mut">${n}x</span><div class="tr"><i style="width:${p}%;background:var(--${r==="W"?"vic":"def"})"></i></div></div><div class="n">${p}%</div></div>`}).join("")+`<div class="mut" style="font-size:13px">Dari ${tg.length} ${r==="W"?"kemenangan":"kekalahan"} yang diberi alasan.</div>`:'<div class="mut">Tap alasan di atas tombol Victory/Defeat saat mencatat.</div>';
+ }
+}
+function seasonStats(m,rk){const n=m.length,w=m.filter(x=>x.r==="W").length;let top=rk;for(const x of m)if(x.prev&&sc(x.prev)>sc(top))top=x.prev;const h=grp(x=>x.h?[x.h]:[],m)[0];return{n,w,wr:n?Math.round(w/n*100):0,top,h:h?.[0]}}
+function renderSeasons(){
+ const L=S.seasons||[];$("seaSec").style.display=L.length?"":"none";if(!L.length)return;
+ const cur=seasonStats(S.matches,S.rk),last=seasonStats(L.at(-1).matches,L.at(-1).rk);
+ const cmp=cur.n>=5&&last.n?`<div class="pred" style="max-width:none;margin:0 0 6px">Season ini WR <b>${cur.wr}%</b> vs ${esc(L.at(-1).name)} <b>${last.wr}%</b> · <b style="color:var(--${cur.wr>=last.wr?"vic":"def"})">${cur.wr>=last.wr?"▲":"▼"} ${Math.abs(cur.wr-last.wr)}%</b></div>`:"";
+ $("seaL").innerHTML=cmp+L.map((z,i)=>{const st=seasonStats(z.matches,z.rk);return`<div><div><b class="t">${esc(z.name)}</b> <span class="mut">${new Date(z.end).toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"})}</span><div class="mut" style="font-size:14px">${st.n} match · WR ${st.wr}% · tertinggi <b style="color:${rkCol(st.top)}">${esc(rkName(st.top))}</b>${st.h?" · "+esc(st.h):""}</div></div><div class="act"><button data-srec="${i}">🏆 Recap</button><button data-sdel="${i}" aria-label="Hapus arsip ${esc(z.name)}">✕</button></div></div>`}).reverse().join("");
+}
+let sdArmed=-1;
 function setSel(h){sel=h;$("heroBtn").classList.toggle("on",!!h);$("heroBtn").innerHTML=h?`<img alt="" src="${img(h)}"><span class="ht"><b>${esc(h)}</b><br><span class="mut">Hero match ini</span></span><span class="tag">Ganti</span>`:'<span class="ph">+</span><span class="ht"><b>Pilih hero</b><br><span class="mut">Hero yang kamu pakai di match ini</span></span><span class="tag">Pilih</span>';renderRecent()}
 function rec(r){
  const x={t:Date.now(),r,h:sel,p:$("pos").value,k:$("kda").value.trim(),c:$("note").value.trim(),mvp:$("mvp").checked,prev:S.rk};
  if(r==="W"&&$("bonus").checked&&S.rk.t<6&&win(S.rk).t<6)x.b=true;
  if(r==="L"&&$("prot").checked)x.sp=true;
+ const md=document.querySelector('input[name="md"]:checked').value;if(md)x.m=md;
+ if(curTags.length)x.tg=[...curTags];curTags=[];drawTags();
  S.matches.push(x);
  const a=S.rk;S.rk=step(S.rk,x);
  $("kda").value="";$("note").value="";$("mvp").checked=false;$("bonus").checked=false;$("prot").checked=false;save();fx(r,a,S.rk,x);
@@ -581,7 +651,9 @@ function rec(r){
 }
 $("bW").onclick=()=>rec("W");$("bL").onclick=()=>rec("L");
 $("undo").onclick=()=>{const x=S.matches.pop();if(!x)return;if(x.prev)S.rk=x.prev;save()};
-let armed=0;$("reset").onclick=e=>{if(!armed){armed=1;e.target.textContent="Klik lagi untuk hapus semua match";setTimeout(()=>{armed=0;e.target.textContent="Reset season"},3000);return}armed=0;e.target.textContent="Reset season";S.matches=[];save()};
+$("reset").onclick=()=>{if(!S.matches.length){$("reset").textContent="Belum ada match";setTimeout(()=>$("reset").textContent="🏁 Tutup season",2000);return}$("csN").value="Season "+(43+(S.seasons||[]).length);$("csdlg").showModal()};
+$("csX").onclick=()=>$("csdlg").close();
+$("csOk").onclick=()=>{(S.seasons??=[]).push({name:$("csN").value.trim()||"Season",end:Date.now(),matches:S.matches,rk:S.rk});S.matches=[];hf=null;$("csdlg").close();save();openRank()};
 
 // dialog rank
 $("rT").innerHTML=T.map((t,i)=>`<option value="${i}">${t[0]}</option>`).join("");
@@ -616,15 +688,18 @@ document.addEventListener("click",e=>{
  if(b.dataset.rh)pickHero(sel===b.dataset.rh?null:b.dataset.rh);
  if(b.dataset.hf!=null){hf=hf===b.dataset.hf?null:b.dataset.hf;render();if(hf)$("histH").scrollIntoView({behavior:RM.matches?"auto":"smooth"})}
  if(b.dataset.hfx){hf=null;render()}
+ if(b.dataset.tag){const t=b.dataset.tag,arr=b.dataset.tl==="eTags"?eTagsArr:curTags,k=arr.indexOf(t);k<0?arr.push(t):arr.splice(k,1);b.setAttribute("aria-pressed",k<0)}
+ if(b.dataset.srec){const z=S.seasons[+b.dataset.srec];openRecap(buildRecap(z.matches,z.rk,z.name))}
+ if(b.dataset.sdel){const i=+b.dataset.sdel;if(sdArmed!==i){sdArmed=i;b.textContent="Hapus?";setTimeout(()=>{if(sdArmed===i){sdArmed=-1;renderSeasons()}},3000);return}sdArmed=-1;S.seasons.splice(i,1);save()}
 });
 // recompute rank dari match ke-i
 function replay(i,start){if(!start)return;let r=start;for(let j=i;j<S.matches.length;j++){S.matches[j].prev=r;r=step(r,S.matches[j])}S.rk=r}
 let eT=null,eHero=null;
 function drawEH(){$("eH").innerHTML=eHero?`<img alt="" src="${img(eHero)}"><b>${esc(eHero)}</b>`:'<span class="ph"></span><span class="mut">Pilih hero</span>'}
-function openEdit(t){const x=S.matches.find(m=>m.t===t);if(!x)return;eT=t;eHero=x.h;$("eR").value=x.r;$("eP").value=x.p||"";$("eK").value=x.k||"";$("eC").value=x.c||"";$("eM").checked=!!x.mvp;$("eB").checked=!!x.b;$("eSP").checked=!!x.sp;drawEH();$("edlg").showModal()}
+function openEdit(t){const x=S.matches.find(m=>m.t===t);if(!x)return;eT=t;eHero=x.h;$("eR").value=x.r;$("eP").value=x.p||"";$("eK").value=x.k||"";$("eC").value=x.c||"";$("eM").checked=!!x.mvp;$("eB").checked=!!x.b;$("eSP").checked=!!x.sp;$("eMd").value=x.m||"";eTagsArr=[...(x.tg||[])];drawTags("eTags",eTagsArr);drawEH();$("edlg").showModal()}
 $("eH").onclick=()=>openDlg("edit");
 $("eCancel").onclick=()=>$("edlg").close();
-$("eOk").onclick=()=>{const i=S.matches.findIndex(m=>m.t===eT);if(i<0)return;const x=S.matches[i],nr=$("eR").value,nb=nr==="W"&&$("eB").checked,ns=nr==="L"&&$("eSP").checked,ch=x.r!==nr||!!x.b!==nb||!!x.sp!==ns;Object.assign(x,{r:nr,h:eHero,p:$("eP").value,k:$("eK").value.trim(),c:$("eC").value.trim(),mvp:$("eM").checked,b:nb||undefined,sp:ns||undefined});if(ch)replay(i,x.prev);$("edlg").close();save()};
+$("eOk").onclick=()=>{const i=S.matches.findIndex(m=>m.t===eT);if(i<0)return;const x=S.matches[i],nr=$("eR").value,nb=nr==="W"&&$("eB").checked,ns=nr==="L"&&$("eSP").checked,ch=x.r!==nr||!!x.b!==nb||!!x.sp!==ns;Object.assign(x,{r:nr,h:eHero,p:$("eP").value,k:$("eK").value.trim(),c:$("eC").value.trim(),mvp:$("eM").checked,b:nb||undefined,sp:ns||undefined,m:$("eMd").value||undefined,tg:eTagsArr.length?[...eTagsArr]:undefined});if(ch)replay(i,x.prev);$("edlg").close();save()};
 $("heroBtn").onclick=()=>openDlg("use");$("dx").onclick=()=>$("dlg").close();
 function openDlg(m){mode=m;$("q").value="";drawGrid();$("dlg").showModal();$("q").focus()}
 function drawGrid(){
@@ -635,8 +710,8 @@ function drawGrid(){
 $("q").oninput=drawGrid;
 
 $("exp").onclick=()=>{const b=new Blob([JSON.stringify(S)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="ml-tracker-backup-"+new Date().toLocaleDateString("en-CA")+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
-$("imp").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const o=JSON.parse(t);if(!Array.isArray(o.matches))throw 0;S={matches:[],ban:[],pick:[],rk:{t:4,d:5,s:0,g:null},goal:{s:3,m:8}};load(o);save();$("sync").textContent="Backup dipulihkan ✓"}).catch(()=>$("sync").textContent="File backup tidak valid");e.target.value=""};
-setSel(null);
+$("imp").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const o=JSON.parse(t);if(!Array.isArray(o.matches))throw 0;S={matches:[],ban:[],pick:[],rk:{t:4,d:5,s:0,g:null},goal:{s:3,m:8},seasons:[]};load(o);save();$("sync").textContent="Backup dipulihkan ✓"}).catch(()=>$("sync").textContent="File backup tidak valid");e.target.value=""};
+setSel(null);drawTags();
 fetch("heroes.json").then(r=>r.json()).then(d=>{H=d.sort((a,b)=>a.n.localeCompare(b.n));for(const h of H)HM[h.n]=h;render();setSel(sel)}).catch(()=>{});
 const L=local.get();// data pribadi tiap orang
 if(L)load(L);render();
