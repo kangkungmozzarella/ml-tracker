@@ -366,6 +366,8 @@ function load(o){
   const m={Warrior:0,Elite:1,Master:2,Grandmaster:3,Epic:4,Legend:5}[o.tier];
   S.rk=m!=null?{t:m,d:T[m][1],s:Math.min(o.stars||0,T[m][2]),g:null}:{t:6,d:0,s:o.stars||0,g:null};
  }
+ const r=S.rk; // grading sebelum fitur ★×2: hitung ulang dari match grading terakhir
+ if(r&&r.t===6&&typeof r.g==="number"&&r.gw==null){const w=S.matches.slice(-r.g).filter(x=>x.r==="W").length;r.gw=w;r.s=2*Math.min(w,5)+Math.max(0,w-5)}
 }
 
 // ---- logika rank ----
